@@ -836,16 +836,19 @@ button:focus-visible {
 .hero__avatar {
   position: relative;
   z-index: 2;
-  width: 136px;
-  height: 136px;
-  object-fit: contain;
-  filter: grayscale(100%) contrast(1.1);
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
+  border: 1px solid var(--borde-fuerte);
+  filter: grayscale(100%) contrast(1.12);
   transition: transform 0.35s ease, filter 0.35s ease;
 }
 
 .hero__marco-avatar:hover .hero__avatar {
   transform: scale(1.06);
-  filter: grayscale(100%) contrast(1.22);
+  filter: grayscale(40%) contrast(1.15);
 }
 
 .hero__codigo {
@@ -1321,6 +1324,21 @@ button:focus-visible {
   font-size: 0.88rem;
   color: var(--texto-tenue);
   margin: 0;
+}
+
+.lista-cargos {
+  list-style: none;
+  padding: 0;
+  margin: 0.15rem 0 0;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: var(--texto-tenue);
+}
+
+.lista-cargos li {
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--borde);
 }
 
 .tarjeta-proyecto strong,
