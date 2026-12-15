@@ -372,6 +372,48 @@ body {
   transform: translateY(0);
 }
 
+/* Barra flotante de filtro activo */
+.hud-filtro-bar {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 92;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--fondo);
+  color: var(--texto);
+  border: 1px solid var(--borde-fuerte);
+  box-shadow: var(--glow);
+  font-family: var(--fuente-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  max-width: calc(100vw - 24px);
+}
+
+.hud-filtro-bar[hidden] {
+  display: none;
+}
+
+.hud-filtro-bar__btn {
+  background: var(--acento);
+  color: var(--acento-inv);
+  border: 1px solid var(--acento);
+  padding: 0.28rem 0.65rem;
+  font-family: var(--fuente-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hud-filtro-bar__btn:hover {
+  opacity: 0.85;
+}
+
 img { max-width: 100%; }
 a { color: var(--texto); }
 

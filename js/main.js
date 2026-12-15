@@ -476,7 +476,18 @@ const NOMBRES_FILTRO = {
   docencia: "ACCESIBILIDAD & DOCENCIA",
 };
 
-function aplicarFiltro(area, notificar = true) {
+const DESTINO_FILTRO = {
+  software: "proyectos",
+  diseno: "experiencia",
+  "3d": "trayectoria",
+  docencia: "trayectoria",
+};
+
+const hudFiltroBar = document.getElementById("hudFiltroBar");
+const hudFiltroBarTexto = document.getElementById("hudFiltroBarTexto");
+const hudFiltroReset = document.getElementById("hudFiltroReset");
+
+function aplicarFiltro(area, notificar = true, saltar = false) {
   botonesFiltro.forEach((btn) => {
     const activo = btn.dataset.filter === area;
     btn.classList.toggle("activo", activo);
@@ -489,6 +500,7 @@ function aplicarFiltro(area, notificar = true) {
   });
 
   let totalCoincidencias = 0;
+  let primeraSeccionVisible = null;
 
   // Filtrar secciones principales (oculta elementos no coincidentes para respuesta clara)
   seccionesFiltrables.forEach((sec) => {
@@ -507,10 +519,13 @@ function aplicarFiltro(area, notificar = true) {
       badge.textContent = area === "all" ? "" : `[${visibles}/${items.length}]`;
     }
     sec.hidden = area !== "all" && visibles === 0;
-    if (!sec.hidden) sec.classList.add("visible");
+    if (!sec.hidden) {
+      sec.classList.add("visible");
+      if (!primeraSeccionVisible) primeraSeccionVisible = sec;
+    }
   });
 
-  // En Stack Técnico: resaltar coincidentes y atenuar resto (para poder inspeccionar cualquiera)
+  // En Stack Técnico: resaltar coincidentes y atenuar resto
   chipsFiltrables.forEach((chip) => {
     const areas = (chip.getAttribute("data-areas") || "").split(/\s+/);
     const match = area === "all" || areas.includes(area);
@@ -525,6 +540,26 @@ function aplicarFiltro(area, notificar = true) {
         : `MODO: ${NOMBRES_FILTRO[area] || area.toUpperCase()} · ${totalCoincidencias} ITEMS`;
   }
 
+  if (hudFiltroBar && hudFiltroBarTexto) {
+    if (area === "all") {
+      hudFiltroBar.hidden = true;
+    } else {
+      hudFiltroBarTexto.textContent = `FILTRO // ${NOMBRES_FILTRO[area] || area} (${totalCoincidencias})`;
+      hudFiltroBar.hidden = false;
+    }
+  }
+
+  if (saltar && area !== "all") {
+    const prefId = DESTINO_FILTRO[area];
+    const destino = (prefId && document.getElementById(prefId) && !document.getElementById(prefId).hidden)
+      ? document.getElementById(prefId)
+      : primeraSeccionVisible;
+    if (destino) {
+      destino.scrollIntoView({ behavior: fxActivo ? "smooth" : "auto", block: "start" });
+      setTimeout(() => resaltarPanel(destino), 320);
+    }
+  }
+
   actualizarScroll();
   if (notificar) {
     dispararBarrido();
@@ -537,16 +572,27 @@ function aplicarFiltro(area, notificar = true) {
 }
 
 botonesFiltro.forEach((btn) => {
-  btn.addEventListener("click", () => aplicarFiltro(btn.dataset.filter || "all", true));
+  btn.addEventListener("click", () => {
+    const area = btn.dataset.filter || "all";
+    aplicarFiltro(area, true, area !== "all");
+  });
 });
 
 bloquesArea.forEach((blq) => {
   blq.addEventListener("click", () => {
     const target = blq.dataset.filterTrigger || "all";
     const yaActivo = blq.classList.contains("activo");
-    aplicarFiltro(yaActivo ? "all" : target, true);
+    const next = yaActivo ? "all" : target;
+    aplicarFiltro(next, true, next !== "all");
   });
 });
+
+if (hudFiltroReset) {
+  hudFiltroReset.addEventListener("click", () => {
+    aplicarFiltro("all", true, false);
+    window.scrollTo({ top: 0, behavior: fxActivo ? "smooth" : "auto" });
+  });
+}
 
 /* Inspector interactivo del Stack (sin doble disparo click+focus) */
 const stackInspector = document.getElementById("stackInspector");
