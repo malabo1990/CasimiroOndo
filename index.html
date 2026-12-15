@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Casimiro Ondo Obiang — FUI // Diseño Multimedia, Software &amp; 3D</title>
-<meta name="description" content="Currículum interactivo de Casimiro Ondo Obiang: Diseño Multimedia e Interactivo, Desarrollo de Software (Rust, Godot, Unity, Web), Animación 2D/3D, Impresión 3D, Docencia y Accesibilidad.">
+<meta name="description" content="Currículum interactivo FUI HUD de Casimiro Ondo Obiang: Diseño Multimedia e Interactivo, Desarrollo de Software (Rust, Godot, Unity, Web), Animación 2D/3D, Impresión 3D, Docencia y Accesibilidad.">
 <link rel="icon" type="image/png" href="assets/avatar.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +16,43 @@
 
 <a class="salta-contenido" href="#contenido">Saltar al contenido</a>
 
+<!-- Fondo vectorial FUI en tiempo real + retícula -->
+<canvas id="hudCanvas" class="hud-canvas" aria-hidden="true"></canvas>
 <div class="hud-grid" aria-hidden="true"></div>
 <div class="hud-scan-overlay" aria-hidden="true"></div>
+<div id="hudReticle" class="hud-reticle" aria-hidden="true">
+  <span class="hud-reticle__ring"></span>
+  <span class="hud-reticle__cross"></span>
+</div>
 <div id="hudToast" class="hud-toast" role="status" aria-live="polite"></div>
+
+<!-- Secuencia de arranque FUI (rápida y saltable con clic o Esc) -->
+<div id="hudBoot" class="hud-boot" aria-hidden="true">
+  <div class="hud-boot__box">
+    <svg class="hud-boot__svg" viewBox="0 0 160 160" width="140" height="140">
+      <circle cx="80" cy="80" r="70" class="boot-ring boot-ring--ext" />
+      <circle cx="80" cy="80" r="54" class="boot-ring boot-ring--mid" />
+      <circle cx="80" cy="80" r="34" class="boot-ring boot-ring--int" />
+      <line x1="80" y1="4" x2="80" y2="24" class="boot-tick" />
+      <line x1="80" y1="136" x2="80" y2="156" class="boot-tick" />
+      <line x1="4" y1="80" x2="24" y2="80" class="boot-tick" />
+      <line x1="136" y1="80" x2="156" y2="80" class="boot-tick" />
+    </svg>
+    <div class="hud-boot__title">CASIMIRO.ONDO // FUI OS</div>
+    <div id="hudBootLog" class="hud-boot__log">INIT // SYSTEM BOOT...</div>
+    <div class="hud-boot__bar"><span id="hudBootFill"></span></div>
+    <div class="hud-boot__skip">CLIC O ESC PARA SALTAR</div>
+  </div>
+</div>
+
+<!-- Regla lateral de telemetría (pantallas anchas) -->
+<aside class="hud-rail" aria-hidden="true">
+  <span class="hud-rail__code">AXIS.Y</span>
+  <div class="hud-rail__track">
+    <span id="hudRailThumb" class="hud-rail__thumb"></span>
+  </div>
+  <span id="hudRailVal" class="hud-rail__code">000</span>
+</aside>
 
 <header class="cabecera">
   <div class="cabecera__izq">
@@ -35,34 +69,51 @@
     <a href="#trayectoria">05.3D/EXTRA</a>
     <a href="#habilidades">06.STACK</a>
   </nav>
-  <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false" title="Alternar entre HUD Negro y HUD Blanco (Tecla M)">
-    <span class="material-symbols-outlined" aria-hidden="true">contrast</span>
-    <span id="textoContraste">MODO CLARO</span>
-  </button>
+  <div class="cabecera__acciones">
+    <button id="botonFx" class="boton-contraste boton-fx" type="button" aria-pressed="true" title="Activar o pausar animaciones FUI">
+      <span class="material-symbols-outlined" aria-hidden="true">radar</span>
+      <span id="textoFx">FX: ON</span>
+    </button>
+    <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false" title="Alternar entre HUD Negro y HUD Blanco (Tecla M)">
+      <span class="material-symbols-outlined" aria-hidden="true">contrast</span>
+      <span id="textoContraste">MODO CLARO</span>
+    </button>
+  </div>
   <div id="hudProgreso" class="hud-progreso" aria-hidden="true"></div>
 </header>
 
 <main id="contenido">
 
-  <section class="hero hud-panel" data-hud-track>
+  <section class="hero hud-panel hud-panel--hero" data-hud-track>
+    <span class="hud-beam" aria-hidden="true"></span>
     <div class="hud-barra-top">
       <span>ID // CASIMIRO ONDO OBIANG AYEVEGUE</span>
       <span>LOC // SAGUNTO, ESPAÑA</span>
+      <span class="hud-signal" aria-hidden="true">
+        SIG
+        <i class="sig-bar"></i><i class="sig-bar"></i><i class="sig-bar"></i><i class="sig-bar"></i><i class="sig-bar"></i>
+      </span>
       <span id="hudClock" aria-hidden="true">CLK // --:--:--</span>
       <span id="hudCursorCoord" aria-hidden="true">PTR // 000:000</span>
     </div>
 
     <div class="hero__visor">
       <div class="hero__marco-avatar">
-        <span class="marco-etiqueta" aria-hidden="true">IMG_01</span>
-        <span class="marco-reticula" aria-hidden="true"></span>
+        <span class="marco-etiqueta" aria-hidden="true">IMG_01 // LOCK</span>
+        <svg class="marco-svg" viewBox="0 0 220 220" aria-hidden="true">
+          <circle cx="110" cy="110" r="102" class="fui-ring fui-ring--outer" />
+          <circle cx="110" cy="110" r="90" class="fui-ring fui-ring--mid" />
+          <circle cx="110" cy="110" r="78" class="fui-ring fui-ring--inner" />
+          <path d="M110 2 L110 14 M110 206 L110 218 M2 110 L14 110 M206 110 L218 110" class="fui-cross" />
+        </svg>
         <span class="marco-escaneo" aria-hidden="true"></span>
         <img class="hero__avatar" src="assets/avatar.png" alt="Ilustración de perfil de Casimiro Ondo Obiang, sonriendo, con gafas de sol y barba">
+        <span class="marco-pie" aria-hidden="true">VERIFIED // 100%</span>
       </div>
 
       <div class="hero__datos">
         <p class="hero__codigo" data-decode="EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS">EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS</p>
-        <h1 class="hero__nombre">Casimiro Ondo Obiang</h1>
+        <h1 class="hero__nombre" data-glitch="Casimiro Ondo Obiang">Casimiro Ondo Obiang</h1>
         <p class="hero__titulo">
           Diseñador Multimedia e Interactivo &amp; Desarrollador de Software Creativo
         </p>
@@ -74,18 +125,22 @@
           <div class="metrica">
             <span class="metrica__valor" data-count-prefix="+" data-count-to="13">+13</span>
             <span class="metrica__clave">AÑOS EXP.</span>
+            <span class="metrica__bar"><i style="--w: 92%"></i></span>
           </div>
           <div class="metrica">
             <span class="metrica__valor">RUST · C#</span>
             <span class="metrica__clave">SOFTWARE &amp; WEB</span>
+            <span class="metrica__bar"><i style="--w: 88%"></i></span>
           </div>
           <div class="metrica">
             <span class="metrica__valor">2D / 3D</span>
             <span class="metrica__clave">ANIM. &amp; IMP. 3D</span>
+            <span class="metrica__bar"><i style="--w: 95%"></i></span>
           </div>
           <div class="metrica">
             <span class="metrica__valor" data-count-to="5">5</span>
             <span class="metrica__clave">IDIOMAS + BRAILLE</span>
+            <span class="metrica__bar"><i style="--w: 100%"></i></span>
           </div>
         </div>
 
@@ -104,6 +159,14 @@
           </a>
         </div>
       </div>
+    </div>
+
+    <!-- Onda de telemetría FUI + Filtros -->
+    <div class="hud-wave-wrap" aria-hidden="true">
+      <svg class="hud-wave" viewBox="0 0 800 28" preserveAspectRatio="none">
+        <path class="hud-wave__line" d="M0 14 Q25 2 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 T450 14 T500 14 T550 14 T600 14 T650 14 T700 14 T750 14 T800 14" />
+        <path class="hud-wave__line hud-wave__line--alt" d="M0 14 Q25 26 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 T450 14 T500 14 T550 14 T600 14 T650 14 T700 14 T750 14 T800 14" />
+      </svg>
     </div>
 
     <div class="hud-filtros" role="toolbar" aria-label="Filtrar perfil por disciplina">
@@ -565,7 +628,7 @@
 </main>
 
 <footer class="pie">
-  <p>SYS.END // &copy; <span id="anio"></span> CASIMIRO ONDO OBIANG · TECLAS: [1–6] SECCIÓN · [M] MODO HUD · [ESC] RESET FILTRO</p>
+  <p>SYS.END // &copy; <span id="anio"></span> CASIMIRO ONDO OBIANG · TECLAS: [1–6] SECCIÓN · [M] MODO HUD · [F] FX · [ESC] RESET</p>
 </footer>
 
 <script src="js/main.js"></script>

@@ -2,12 +2,18 @@ document.getElementById("anio").textContent = new Date().getFullYear();
 
 const botonContraste = document.getElementById("botonContraste");
 const textoContraste = document.getElementById("textoContraste");
+const botonFx = document.getElementById("botonFx");
+const textoFx = document.getElementById("textoFx");
 const raiz = document.documentElement;
-const CLAVE = "contraste-preferido";
+const CLAVE_TEMA = "contraste-preferido";
+const CLAVE_FX = "fui-fx-activo";
 const scanOverlay = document.querySelector(".hud-scan-overlay");
 const hudToast = document.getElementById("hudToast");
+const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+let fxActivo = !prefersReduced;
 let toastTimer = null;
+
 function mostrarToast(msg) {
   if (!hudToast) return;
   hudToast.textContent = msg;
@@ -17,12 +23,41 @@ function mostrarToast(msg) {
 }
 
 function dispararBarrido() {
-  if (!scanOverlay) return;
+  if (!scanOverlay || !fxActivo) return;
   scanOverlay.classList.remove("activo");
   void scanOverlay.offsetWidth;
   scanOverlay.classList.add("activo");
 }
 
+function textoDecode(el, target, duracionPasos = 16) {
+  if (!el) return;
+  if (!fxActivo) {
+    el.textContent = target;
+    return;
+  }
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-_";
+  let step = 0;
+  clearInterval(el._decodeTimer);
+  el._decodeTimer = setInterval(() => {
+    step++;
+    const locked = Math.floor((target.length * step) / duracionPasos);
+    let out = "";
+    for (let i = 0; i < target.length; i++) {
+      if (i < locked || target[i] === " ") {
+        out += target[i];
+      } else {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+    }
+    el.textContent = out;
+    if (step >= duracionPasos) {
+      clearInterval(el._decodeTimer);
+      el.textContent = target;
+    }
+  }, 24);
+}
+
+/* Modo HUD Oscuro / Claro */
 function aplicarContraste(activo, conAnim = false) {
   if (activo) {
     raiz.setAttribute("data-contraste", "alto");
@@ -39,27 +74,269 @@ function aplicarContraste(activo, conAnim = false) {
 }
 
 let preferido = false;
-try {
-  preferido = localStorage.getItem(CLAVE) === "1";
-} catch (e) {
-  preferido = false;
-}
+try { preferido = localStorage.getItem(CLAVE_TEMA) === "1"; } catch (e) { preferido = false; }
 aplicarContraste(preferido, false);
 
 botonContraste.addEventListener("click", () => {
   const activo = botonContraste.getAttribute("aria-pressed") !== "true";
   aplicarContraste(activo, true);
-  try {
-    localStorage.setItem(CLAVE, activo ? "1" : "0");
-  } catch (e) {
-    /* almacenamiento no disponible */
-  }
+  try { localStorage.setItem(CLAVE_TEMA, activo ? "1" : "0"); } catch (e) {}
 });
 
-/* Telemetría: reloj + progreso de scroll + barra HUD */
+/* Control FX ON / OFF */
+function aplicarFx(activo, notificar = false) {
+  fxActivo = activo && !prefersReduced;
+  raiz.setAttribute("data-fx", fxActivo ? "on" : "off");
+  if (botonFx) botonFx.setAttribute("aria-pressed", String(fxActivo));
+  if (textoFx) textoFx.textContent = fxActivo ? "FX: ON" : "FX: OFF";
+  if (notificar) {
+    mostrarToast(fxActivo ? "FUI // ANIMACIONES ACTIVADAS" : "FUI // MODO ESTÁTICO");
+  }
+}
+
+try {
+  const savedFx = localStorage.getItem(CLAVE_FX);
+  if (savedFx === "0") fxActivo = false;
+} catch (e) {}
+aplicarFx(fxActivo, false);
+
+if (botonFx) {
+  botonFx.addEventListener("click", () => {
+    aplicarFx(!fxActivo, true);
+    try { localStorage.setItem(CLAVE_FX, fxActivo ? "1" : "0"); } catch (e) {}
+  });
+}
+
+/* Secuencia rápida de arranque FUI (1.05s, saltable al clic o Esc) */
+const hudBoot = document.getElementById("hudBoot");
+const hudBootLog = document.getElementById("hudBootLog");
+const hudBootFill = document.getElementById("hudBootFill");
+
+function cerrarBoot() {
+  if (!hudBoot || hudBoot.classList.contains("oculto")) return;
+  hudBoot.classList.add("oculto");
+  setTimeout(() => { hudBoot.style.display = "none"; }, 480);
+  iniciarContadoresHero();
+}
+
+function iniciarContadoresHero() {
+  document.querySelectorAll("[data-decode]").forEach((el) => {
+    textoDecode(el, el.getAttribute("data-decode") || "", 18);
+  });
+  if (!fxActivo) return;
+  document.querySelectorAll("[data-count-to]").forEach((el) => {
+    const to = parseInt(el.getAttribute("data-count-to") || "0", 10);
+    const prefix = el.getAttribute("data-count-prefix") || "";
+    let cur = 0;
+    const stepMs = Math.max(38, Math.round(520 / Math.max(1, to)));
+    const t = setInterval(() => {
+      cur++;
+      el.textContent = `${prefix}${cur}`;
+      if (cur >= to) {
+        clearInterval(t);
+        el.textContent = `${prefix}${to}`;
+      }
+    }, stepMs);
+  });
+}
+
+if (hudBoot && fxActivo) {
+  const fases = [
+    [25, "INIT // CASIMIRO.ONDO.SYS"],
+    [55, "LOAD // MULTIMEDIA · RUST · 3D"],
+    [85, "VERIFY // ACCESSIBILITY MATRIX OK"],
+    [100, "READY // SYSTEM ONLINE"],
+  ];
+  fases.forEach(([pct, msg], i) => {
+    setTimeout(() => {
+      if (hudBootFill) hudBootFill.style.width = `${pct}%`;
+      if (hudBootLog) hudBootLog.textContent = msg;
+    }, i * 210);
+  });
+  setTimeout(cerrarBoot, 1020);
+  hudBoot.addEventListener("click", cerrarBoot);
+} else {
+  if (hudBoot) hudBoot.style.display = "none";
+  iniciarContadoresHero();
+}
+
+/* Fondo vectorial FUI 60fps en Canvas */
+const canvas = document.getElementById("hudCanvas");
+if (canvas && canvas.getContext) {
+  const ctx = canvas.getContext("2d");
+  let w = 0;
+  let h = 0;
+  let ptrX = -999;
+  let ptrY = -999;
+  let radarAngle = 0;
+  let scrollVel = 0;
+  let lastScroll = window.scrollY;
+
+  const NODES = 34;
+  const nodes = [];
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  for (let i = 0; i < NODES; i++) {
+    nodes.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      kind: i % 3, // 0: cruz +, 1: rombo, 2: punto
+    });
+  }
+
+  window.addEventListener("pointermove", (ev) => {
+    ptrX = ev.clientX;
+    ptrY = ev.clientY;
+  }, { passive: true });
+
+  function drawHudCanvas() {
+    if (fxActivo && !document.hidden) {
+      ctx.clearRect(0, 0, w, h);
+      const claro = raiz.getAttribute("data-contraste") === "alto";
+      const rgb = claro ? "0,0,0" : "255,255,255";
+
+      const curScroll = window.scrollY;
+      scrollVel += (curScroll - lastScroll) * 0.15;
+      scrollVel *= 0.85;
+      lastScroll = curScroll;
+
+      // Radar sutil en la esquina superior izquierda
+      const rx = w * 0.14;
+      const ry = h * 0.28;
+      const rr = Math.min(w, h) * 0.24;
+      radarAngle += 0.0045;
+
+      ctx.strokeStyle = `rgba(${rgb}, 0.065)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(rx, ry, rr * 0.62, radarAngle, radarAngle + Math.PI * 1.15);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(${rgb}, 0.12)`;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx + Math.cos(radarAngle) * rr, ry + Math.sin(radarAngle) * rr);
+      ctx.stroke();
+
+      // Nodos vectoriales y líneas tácticas
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy - scrollVel * 0.08;
+        if (n.x < -20) n.x = w + 20;
+        if (n.x > w + 20) n.x = -20;
+        if (n.y < -20) n.y = h + 20;
+        if (n.y > h + 20) n.y = -20;
+
+        // Conexiones entre nodos cercanos
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const dx = n.x - m.x;
+          const dy = n.y - m.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 145) {
+            const alpha = (1 - dist / 145) * 0.1;
+            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.stroke();
+          }
+        }
+
+        // Líneas hacia el puntero (lock táctico)
+        const pd = Math.hypot(n.x - ptrX, n.y - ptrY);
+        if (pd < 190) {
+          const alpha = (1 - pd / 190) * 0.24;
+          ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(ptrX, ptrY);
+          ctx.stroke();
+        }
+
+        // Símbolo técnico en el nodo
+        ctx.strokeStyle = `rgba(${rgb}, 0.28)`;
+        ctx.fillStyle = `rgba(${rgb}, 0.28)`;
+        if (n.kind === 0) {
+          ctx.beginPath();
+          ctx.moveTo(n.x - 3, n.y); ctx.lineTo(n.x + 3, n.y);
+          ctx.moveTo(n.x, n.y - 3); ctx.lineTo(n.x, n.y + 3);
+          ctx.stroke();
+        } else if (n.kind === 1) {
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y - 3);
+          ctx.lineTo(n.x + 3, n.y);
+          ctx.lineTo(n.x, n.y + 3);
+          ctx.lineTo(n.x - 3, n.y);
+          ctx.closePath();
+          ctx.stroke();
+        } else {
+          ctx.fillRect(n.x - 1, n.y - 1, 2, 2);
+        }
+      }
+    }
+    requestAnimationFrame(drawHudCanvas);
+  }
+  requestAnimationFrame(drawHudCanvas);
+}
+
+/* Mira flotante HUD siguiendo el puntero con suavizado */
+const hudReticle = document.getElementById("hudReticle");
+if (hudReticle && window.matchMedia("(hover: hover)").matches) {
+  let tx = -100, ty = -100, cx = -100, cy = -100;
+  let visible = false;
+
+  window.addEventListener("pointermove", (ev) => {
+    tx = ev.clientX;
+    ty = ev.clientY;
+    if (!visible && fxActivo) {
+      visible = true;
+      hudReticle.classList.add("visible");
+    }
+    const interactivo = ev.target && ev.target.closest("a, button, .tarjeta-proyecto, .metrica");
+    hudReticle.classList.toggle("lock", Boolean(interactivo));
+  }, { passive: true });
+
+  window.addEventListener("pointerleave", () => {
+    visible = false;
+    hudReticle.classList.remove("visible");
+  });
+
+  function animReticle() {
+    if (fxActivo && visible) {
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
+      const half = hudReticle.classList.contains("lock") ? 24 : 17;
+      hudReticle.style.transform = `translate3d(${(cx - half).toFixed(1)}px, ${(cy - half).toFixed(1)}px, 0)`;
+    }
+    requestAnimationFrame(animReticle);
+  }
+  requestAnimationFrame(animReticle);
+}
+
+/* Telemetría: reloj + progreso de scroll + regla lateral */
 const hudClock = document.getElementById("hudClock");
 const hudScrollPct = document.getElementById("hudScrollPct");
 const hudProgreso = document.getElementById("hudProgreso");
+const hudRailThumb = document.getElementById("hudRailThumb");
+const hudRailVal = document.getElementById("hudRailVal");
 const cabecera = document.querySelector(".cabecera");
 
 function actualizarReloj() {
@@ -80,6 +357,8 @@ function actualizarScroll() {
   const pct = Math.min(100, Math.max(0, Math.round((scrollY / max) * 100)));
   if (hudProgreso) hudProgreso.style.width = `${pct}%`;
   if (hudScrollPct) hudScrollPct.textContent = `SCAN ${String(pct).padStart(2, "0")}%`;
+  if (hudRailThumb) hudRailThumb.style.top = `${Math.min(92, pct * 0.92)}%`;
+  if (hudRailVal) hudRailVal.textContent = String(pct).padStart(3, "0");
 }
 actualizarScroll();
 window.addEventListener("scroll", actualizarScroll, { passive: true });
@@ -102,50 +381,6 @@ document.querySelectorAll("[data-hud-track]").forEach((panel) => {
     panel.style.setProperty("--my", "-500px");
   });
 });
-
-/* Efecto decode en el código de expediente + contadores */
-const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (!prefersReduced) {
-  document.querySelectorAll("[data-decode]").forEach((el) => {
-    const target = el.getAttribute("data-decode") || "";
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-";
-    let step = 0;
-    const total = 18;
-    const timer = setInterval(() => {
-      step++;
-      const progress = step / total;
-      const locked = Math.floor(target.length * progress);
-      let out = "";
-      for (let i = 0; i < target.length; i++) {
-        if (i < locked || target[i] === " ") {
-          out += target[i];
-        } else {
-          out += chars[Math.floor(Math.random() * chars.length)];
-        }
-      }
-      el.textContent = out;
-      if (step >= total) {
-        clearInterval(timer);
-        el.textContent = target;
-      }
-    }, 28);
-  });
-
-  document.querySelectorAll("[data-count-to]").forEach((el) => {
-    const to = parseInt(el.getAttribute("data-count-to") || "0", 10);
-    const prefix = el.getAttribute("data-count-prefix") || "";
-    let cur = 0;
-    const stepMs = Math.max(40, Math.round(550 / Math.max(1, to)));
-    const t = setInterval(() => {
-      cur++;
-      el.textContent = `${prefix}${cur}`;
-      if (cur >= to) {
-        clearInterval(t);
-        el.textContent = `${prefix}${to}`;
-      }
-    }, stepMs);
-  });
-}
 
 /* Filtro interactivo por disciplina */
 const botonesFiltro = document.querySelectorAll(".filtro-btn");
@@ -205,16 +440,20 @@ bloquesArea.forEach((blq) => {
   });
 });
 
-/* Inspector interactivo del Stack Técnico */
+/* Inspector interactivo del Stack con animación decode */
+const stackInspector = document.getElementById("stackInspector");
 const stackInspectorTexto = document.getElementById("stackInspectorTexto");
 const chipBtns = document.querySelectorAll(".chip-btn");
 chipBtns.forEach((chip) => {
   const activar = () => {
     chipBtns.forEach((c) => c.classList.remove("activo"));
     chip.classList.add("activo");
-    if (stackInspectorTexto) {
-      stackInspectorTexto.textContent = chip.dataset.info || chip.textContent;
+    const info = chip.dataset.info || chip.textContent;
+    if (stackInspector) {
+      stackInspector.classList.add("flash");
+      setTimeout(() => stackInspector.classList.remove("flash"), 300);
     }
+    textoDecode(stackInspectorTexto, info, 12);
   };
   chip.addEventListener("click", activar);
   chip.addEventListener("focus", activar);
@@ -233,7 +472,7 @@ document.querySelectorAll(".btn-copiar").forEach((btn) => {
   });
 });
 
-/* Atajos de teclado FUI: 1-6 secciones, M modo, Escape reset */
+/* Atajos de teclado FUI: 1-6 secciones, M modo, F fx, Escape cerrar/reset */
 const SECCIONES_TECLA = {
   "1": "#sobre-mi",
   "2": "#proyectos",
@@ -244,13 +483,21 @@ const SECCIONES_TECLA = {
 };
 document.addEventListener("keydown", (ev) => {
   if (ev.target && ["INPUT", "TEXTAREA"].includes(ev.target.tagName)) return;
+  if (ev.key === "Escape") {
+    if (hudBoot && !hudBoot.classList.contains("oculto")) {
+      cerrarBoot();
+    } else {
+      aplicarFiltro("all", true);
+    }
+    return;
+  }
   if (SECCIONES_TECLA[ev.key]) {
     const target = document.querySelector(SECCIONES_TECLA[ev.key]);
-    if (target) target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+    if (target) target.scrollIntoView({ behavior: fxActivo ? "smooth" : "auto" });
   } else if (ev.key === "m" || ev.key === "M") {
     botonContraste.click();
-  } else if (ev.key === "Escape") {
-    aplicarFiltro("all", true);
+  } else if (ev.key === "f" || ev.key === "F") {
+    if (botonFx) botonFx.click();
   }
 });
 
