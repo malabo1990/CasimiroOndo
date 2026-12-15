@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Casimiro Ondo Obiang — FUI // Diseño Multimedia, Software &amp; 3D</title>
-<meta name="description" content="Currículum completo de Casimiro Ondo Obiang: Diseño Multimedia e Interactivo, Desarrollo de Software (Rust, Godot, Unity, Web), Animación 2D/3D, Impresión 3D, Docencia y Accesibilidad.">
+<meta name="description" content="Currículum interactivo de Casimiro Ondo Obiang: Diseño Multimedia e Interactivo, Desarrollo de Software (Rust, Godot, Unity, Web), Animación 2D/3D, Impresión 3D, Docencia y Accesibilidad.">
 <link rel="icon" type="image/png" href="assets/avatar.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,12 +17,15 @@
 <a class="salta-contenido" href="#contenido">Saltar al contenido</a>
 
 <div class="hud-grid" aria-hidden="true"></div>
+<div class="hud-scan-overlay" aria-hidden="true"></div>
+<div id="hudToast" class="hud-toast" role="status" aria-live="polite"></div>
 
 <header class="cabecera">
   <div class="cabecera__izq">
     <span class="hud-dot" aria-hidden="true"></span>
     <span class="cabecera__marca">CASIMIRO.ONDO</span>
     <span class="cabecera__tag">SYS.2026</span>
+    <span id="hudScrollPct" class="cabecera__tele" aria-hidden="true">SCAN 00%</span>
   </div>
   <nav class="cabecera__nav" aria-label="Navegación principal">
     <a href="#sobre-mi">01.PERFIL</a>
@@ -32,28 +35,32 @@
     <a href="#trayectoria">05.3D/EXTRA</a>
     <a href="#habilidades">06.STACK</a>
   </nav>
-  <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false" title="Alternar entre HUD Negro y HUD Blanco">
+  <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false" title="Alternar entre HUD Negro y HUD Blanco (Tecla M)">
     <span class="material-symbols-outlined" aria-hidden="true">contrast</span>
     <span id="textoContraste">MODO CLARO</span>
   </button>
+  <div id="hudProgreso" class="hud-progreso" aria-hidden="true"></div>
 </header>
 
 <main id="contenido">
 
-  <section class="hero hud-panel">
-    <div class="hud-barra-top" aria-hidden="true">
+  <section class="hero hud-panel" data-hud-track>
+    <div class="hud-barra-top">
       <span>ID // CASIMIRO ONDO OBIANG AYEVEGUE</span>
-      <span>COORD // 3°45'N 8°46'E · MALABO / ESPAÑA</span>
+      <span id="hudClock" aria-hidden="true">CLK // --:--:--</span>
+      <span id="hudCursorCoord" aria-hidden="true">PTR // 000:000</span>
     </div>
 
     <div class="hero__visor">
       <div class="hero__marco-avatar">
         <span class="marco-etiqueta" aria-hidden="true">IMG_01</span>
+        <span class="marco-reticula" aria-hidden="true"></span>
+        <span class="marco-escaneo" aria-hidden="true"></span>
         <img class="hero__avatar" src="assets/avatar.png" alt="Ilustración de perfil de Casimiro Ondo Obiang, sonriendo, con gafas de sol y barba">
       </div>
 
       <div class="hero__datos">
-        <p class="hero__codigo">EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS</p>
+        <p class="hero__codigo" data-decode="EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS">EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS</p>
         <h1 class="hero__nombre">Casimiro Ondo Obiang</h1>
         <p class="hero__titulo">
           Diseñador Multimedia e Interactivo &amp; Desarrollador de Software Creativo
@@ -64,7 +71,7 @@
 
         <div class="hero__metricas" aria-label="Resumen rápido">
           <div class="metrica">
-            <span class="metrica__valor">+13</span>
+            <span class="metrica__valor" data-count-prefix="+" data-count-to="13">+13</span>
             <span class="metrica__clave">AÑOS EXP.</span>
           </div>
           <div class="metrica">
@@ -76,7 +83,7 @@
             <span class="metrica__clave">ANIM. &amp; IMP. 3D</span>
           </div>
           <div class="metrica">
-            <span class="metrica__valor">5</span>
+            <span class="metrica__valor" data-count-to="5">5</span>
             <span class="metrica__clave">IDIOMAS + BRAILLE</span>
           </div>
         </div>
@@ -97,12 +104,22 @@
         </div>
       </div>
     </div>
+
+    <div class="hud-filtros" role="toolbar" aria-label="Filtrar perfil por disciplina">
+      <span class="hud-filtros__label">FILTRO DISCIPLINA //</span>
+      <button class="filtro-btn activo" type="button" data-filter="all" aria-pressed="true">TODOS</button>
+      <button class="filtro-btn" type="button" data-filter="software" aria-pressed="false">SOFTWARE &amp; MOTORES</button>
+      <button class="filtro-btn" type="button" data-filter="diseno" aria-pressed="false">DISEÑO &amp; EDITORIAL</button>
+      <button class="filtro-btn" type="button" data-filter="3d" aria-pressed="false">3D &amp; IMPRESIÓN 3D</button>
+      <button class="filtro-btn" type="button" data-filter="docencia" aria-pressed="false">ACCESIBILIDAD &amp; DOCENCIA</button>
+      <span id="filtroEstado" class="hud-filtros__estado" aria-live="polite">MODO: VISTA COMPLETA</span>
+    </div>
   </section>
 
   <div class="disposicion">
     <div class="columna-principal">
 
-      <section id="sobre-mi" class="seccion hud-panel">
+      <section id="sobre-mi" class="seccion hud-panel" data-hud-track>
         <div class="seccion__meta" aria-hidden="true">SEC-01 // PERFIL &amp; CAPACIDADES</div>
         <h2 class="seccion__titulo">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">person</span>
@@ -121,39 +138,42 @@
         </p>
 
         <div class="grid-areas">
-          <div class="bloque-area">
-            <span class="bloque-area__idx">01</span>
+          <button class="bloque-area" type="button" data-filter-trigger="diseno">
+            <span class="bloque-area__idx">01 // PULSAR PARA FILTRAR</span>
             <h3>Diseño &amp; Editorial</h3>
             <p>Identidad visual, branding, maquetación editorial, ilustración, fotografía y comunicación inclusiva.</p>
-          </div>
-          <div class="bloque-area">
-            <span class="bloque-area__idx">02</span>
+          </button>
+          <button class="bloque-area" type="button" data-filter-trigger="software">
+            <span class="bloque-area__idx">02 // PULSAR PARA FILTRAR</span>
             <h3>Software &amp; Videojuegos</h3>
             <p>Desarrollo de apps creativas en Rust, editores interactivos, Godot Engine, Unity 3D, C# y web HTML5/CSS/JS.</p>
-          </div>
-          <div class="bloque-area">
-            <span class="bloque-area__idx">03</span>
+          </button>
+          <button class="bloque-area" type="button" data-filter-trigger="3d">
+            <span class="bloque-area__idx">03 // PULSAR PARA FILTRAR</span>
             <h3>3D, Vídeo &amp; Fabricación</h3>
             <p>Modelado y cortometrajes 3D, animación 2D (Moho Pro, Rive), edición audiovisual e impresión 3D.</p>
-          </div>
-          <div class="bloque-area">
-            <span class="bloque-area__idx">04</span>
+          </button>
+          <button class="bloque-area" type="button" data-filter-trigger="docencia">
+            <span class="bloque-area__idx">04 // PULSAR PARA FILTRAR</span>
             <h3>Accesibilidad &amp; Docencia</h3>
             <p>Diseño para todos, lengua de signos (LSE/LSGE), Braille, formación técnica y ponencias universitarias.</p>
-          </div>
+          </button>
         </div>
       </section>
 
-      <section id="proyectos" class="seccion hud-panel">
+      <section id="proyectos" class="seccion hud-panel" data-hud-track>
         <div class="seccion__meta" aria-hidden="true">SEC-02 // I+D · SOFTWARE PROPIO</div>
         <h2 class="seccion__titulo">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">hub</span>
           Proyectos Personales y Software
         </h2>
         <div class="tarjetas-proyecto">
-          <article class="tarjeta-proyecto">
+          <article class="tarjeta-proyecto" data-areas="software diseno">
             <div class="tarjeta-proyecto__head">
-              <span class="tag-tech">HTML5 · CSS · JS · TAURI/RUST</span>
+              <div class="tarjeta-proyecto__top">
+                <span class="tag-tech">HTML5 · CSS · JS · TAURI/RUST</span>
+                <span class="status-badge"><i aria-hidden="true"></i>ACTIVO</span>
+              </div>
               <h3>IHTML</h3>
             </div>
             <p>
@@ -166,9 +186,12 @@
             </a>
           </article>
 
-          <article class="tarjeta-proyecto">
+          <article class="tarjeta-proyecto" data-areas="software diseno">
             <div class="tarjeta-proyecto__head">
-              <span class="tag-tech">GODOT ENGINE · RUST GDEXTENSION</span>
+              <div class="tarjeta-proyecto__top">
+                <span class="tag-tech">GODOT ENGINE · RUST GDEXTENSION</span>
+                <span class="status-badge"><i aria-hidden="true"></i>OPEN SOURCE</span>
+              </div>
               <h3>Vectopen</h3>
             </div>
             <p>
@@ -181,9 +204,12 @@
             </a>
           </article>
 
-          <article class="tarjeta-proyecto">
+          <article class="tarjeta-proyecto" data-areas="software diseno">
             <div class="tarjeta-proyecto__head">
-              <span class="tag-tech">RUST · ECOSISTEMA DESKTOP</span>
+              <div class="tarjeta-proyecto__top">
+                <span class="tag-tech">RUST · ECOSISTEMA DESKTOP</span>
+                <span class="status-badge"><i aria-hidden="true"></i>SUITE</span>
+              </div>
               <h3>Suite CraftApps</h3>
             </div>
             <p>
@@ -196,9 +222,12 @@
             </a>
           </article>
 
-          <article class="tarjeta-proyecto">
+          <article class="tarjeta-proyecto" data-areas="3d">
             <div class="tarjeta-proyecto__head">
-              <span class="tag-tech">ANIMACIÓN 3D · ENTORNO INTERACTIVO</span>
+              <div class="tarjeta-proyecto__top">
+                <span class="tag-tech">ANIMACIÓN 3D · ENTORNO INTERACTIVO</span>
+                <span class="status-badge"><i aria-hidden="true"></i>3D</span>
+              </div>
               <h3>Cortometraje 3D &amp; Visual</h3>
             </div>
             <p>
@@ -209,74 +238,74 @@
         </div>
       </section>
 
-      <section id="experiencia" class="seccion hud-panel">
+      <section id="experiencia" class="seccion hud-panel" data-hud-track>
         <div class="seccion__meta" aria-hidden="true">SEC-03 // HISTORIAL CRONOLÓGICO</div>
         <h2 class="seccion__titulo">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">work</span>
           Experiencia Profesional Completa
         </h2>
         <ol class="linea-tiempo">
-          <li>
+          <li data-areas="diseno">
             <span class="linea-tiempo__fecha">2025 — 2026</span>
             <h3>Ilustrador del libro infantil «Los Mágicos»</h3>
             <p class="linea-tiempo__org">MagicSign · Remoto</p>
             <p class="linea-tiempo__nota">Ilustraciones originales y dirección visual para publicación infantil.</p>
           </li>
-          <li>
+          <li data-areas="diseno software 3d">
             <span class="linea-tiempo__fecha">2022 — ACTUALIDAD</span>
             <h3>Diseñador web, gráfico y 3D</h3>
             <p class="linea-tiempo__org">ZMATRADING · Remoto</p>
             <p class="linea-tiempo__nota">Diseño gráfico, identidad visual, maquetación web y modelado 3D.</p>
           </li>
-          <li>
+          <li data-areas="software">
             <span class="linea-tiempo__fecha">2021 — ACTUALIDAD</span>
             <h3>Administrador de BLOGE</h3>
             <p class="linea-tiempo__org">BLOGE · Bata, Guinea Ecuatorial</p>
             <p class="linea-tiempo__nota">Gestión y administración de plataforma digital y contenidos.</p>
           </li>
-          <li>
+          <li data-areas="software diseno">
             <span class="linea-tiempo__fecha">2021</span>
             <h3>Corrector de estilo, desarrollador app y web</h3>
             <p class="linea-tiempo__org">Eg Sport · Malabo, Guinea Ecuatorial</p>
             <p class="linea-tiempo__nota">Desarrollo de aplicación y sitio web junto con corrección de estilo editorial.</p>
           </li>
-          <li>
+          <li data-areas="docencia diseno">
             <span class="linea-tiempo__fecha">2019</span>
             <h3>Experto en Accesibilidad y Diseño para Todos</h3>
             <p class="linea-tiempo__org">Casa Batlló · Barcelona, España</p>
             <p class="linea-tiempo__nota">Asesoría y evaluación en accesibilidad universal y experiencias inclusivas.</p>
           </li>
-          <li>
+          <li data-areas="diseno">
             <span class="linea-tiempo__fecha">2018 — 2019</span>
             <h3>Diseñador gráfico</h3>
             <p class="linea-tiempo__org">Casal Jove, Ayuntamiento de Sagunto · España</p>
             <p class="linea-tiempo__nota">Diseño de materiales gráficos y comunicación institucional juvenil.</p>
           </li>
-          <li>
+          <li data-areas="docencia diseno">
             <span class="linea-tiempo__fecha">2017</span>
             <h3>Profesor de Curso de Fotografía</h3>
             <p class="linea-tiempo__org">Asociación Cultural «Manos K Ríen» · San Sebastián</p>
             <p class="linea-tiempo__nota">Docencia práctica de fotografía y composición visual.</p>
           </li>
-          <li>
+          <li data-areas="docencia">
             <span class="linea-tiempo__fecha">2015</span>
             <h3>Profesor de Lengua de Signos y Lectura y Escritura</h3>
             <p class="linea-tiempo__org">Centro Cultural de España en Malabo · Guinea Ecuatorial</p>
             <p class="linea-tiempo__nota">Formación en lengua de signos y alfabetización inclusiva.</p>
           </li>
-          <li>
+          <li data-areas="diseno">
             <span class="linea-tiempo__fecha">2015</span>
             <h3>Diseñador gráfico y ayudante de dirección de arte</h3>
             <p class="linea-tiempo__org">Guinea Digital / Ekos · Malabo</p>
             <p class="linea-tiempo__nota">Branding, maquetación editorial y diseño de campañas.</p>
           </li>
-          <li>
+          <li data-areas="diseno software">
             <span class="linea-tiempo__fecha">2014 — 2015</span>
             <h3>Fundador — Creative Graphic (Estudio Multimedia e Interactivo)</h3>
             <p class="linea-tiempo__org">Estudio propio · Malabo</p>
             <p class="linea-tiempo__nota">Creación y dirección de estudio de diseño gráfico, web y multimedia.</p>
           </li>
-          <li>
+          <li data-areas="diseno docencia">
             <span class="linea-tiempo__fecha">2013</span>
             <h3>Maquetación editorial y Diseño gráfico</h3>
             <p class="linea-tiempo__org">Gobierno Vasco · CNSE · Horregatik / AransGi · Tarín Cerezuela</p>
@@ -285,13 +314,13 @@
               folletos de Juventud Sorda (CNSE), prácticas en Horregatik / AransGi (Donostia) y logotipo Tarín Cerezuela (Sagunto).
             </p>
           </li>
-          <li>
+          <li data-areas="docencia diseno software">
             <span class="linea-tiempo__fecha">2012 — 2013</span>
             <h3>Profesor de Photoshop e Informática</h3>
             <p class="linea-tiempo__org">Manos K Ríen · Asociación de Personas Sordas de Gipuzkoa</p>
             <p class="linea-tiempo__nota">Impartición de cursos de retoque digital e informática básica.</p>
           </li>
-          <li>
+          <li data-areas="diseno">
             <span class="linea-tiempo__fecha">2011 — 2012</span>
             <h3>Diseño de identidad y maquetación</h3>
             <p class="linea-tiempo__org">AransGi · ESHIE (País Vasco)</p>
@@ -300,7 +329,7 @@
         </ol>
       </section>
 
-      <section id="formacion" class="seccion hud-panel">
+      <section id="formacion" class="seccion hud-panel" data-hud-track>
         <div class="seccion__meta" aria-hidden="true">SEC-04 // EDUCACIÓN &amp; ESPECIALIZACIÓN</div>
         <h2 class="seccion__titulo">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">school</span>
@@ -311,11 +340,11 @@
           <div>
             <h3 class="subtitulo-hud">TITULACIÓN OFICIAL</h3>
             <ul class="lista-hud">
-              <li>
+              <li data-areas="3d software">
                 <span class="fecha-badge">2017 — 2019</span>
                 <strong>Técnico Superior en Animación 3D, Juegos y Entornos Interactivos</strong>
               </li>
-              <li>
+              <li data-areas="diseno">
                 <span class="fecha-badge">2011 — 2013</span>
                 <strong>Técnico Superior en Diseño y Producción Editorial</strong>
               </li>
@@ -325,15 +354,15 @@
           <div>
             <h3 class="subtitulo-hud">CURSOS COMPLEMENTARIOS</h3>
             <ul class="lista-hud">
-              <li>
+              <li data-areas="software 3d">
                 <span class="fecha-badge">2018</span>
                 <span>Curso de Internet de las Cosas (IoT) con <strong>Raspberry Pi</strong></span>
               </li>
-              <li>
+              <li data-areas="3d">
                 <span class="fecha-badge">2018</span>
                 <span>Curso de <strong>Cinema 4D</strong> (Software 3D)</span>
               </li>
-              <li>
+              <li data-areas="docencia diseno">
                 <span class="fecha-badge">2017</span>
                 <span>Curso de <strong>Materiales Digitales y Móviles Accesibles</strong> para todos</span>
               </li>
@@ -342,7 +371,7 @@
         </div>
       </section>
 
-      <section id="trayectoria" class="seccion hud-panel">
+      <section id="trayectoria" class="seccion hud-panel" data-hud-track>
         <div class="seccion__meta" aria-hidden="true">SEC-05 // HARDWARE · ACTIVISMO · DEPORTE</div>
         <h2 class="seccion__titulo">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">deployed_code</span>
@@ -350,7 +379,7 @@
         </h2>
 
         <div class="tarjetas-proyecto">
-          <article class="tarjeta-proyecto">
+          <article class="tarjeta-proyecto" data-areas="3d">
             <div class="tarjeta-proyecto__head">
               <span class="tag-tech">FABRICACIÓN DIGITAL</span>
               <h3>Impresión 3D</h3>
@@ -362,7 +391,7 @@
             </p>
           </article>
 
-          <article class="tarjeta-proyecto">
+          <article class="tarjeta-proyecto" data-areas="docencia">
             <div class="tarjeta-proyecto__head">
               <span class="tag-tech">DIVULGACIÓN &amp; ASOCIACIONISMO</span>
               <h3>Ponencias y Voluntariado</h3>
@@ -374,7 +403,7 @@
             </p>
           </article>
 
-          <article class="tarjeta-proyecto">
+          <article class="tarjeta-proyecto" data-areas="docencia">
             <div class="tarjeta-proyecto__head">
               <span class="tag-tech">ALTO RENDIMIENTO</span>
               <h3>Deporte y Récords</h3>
@@ -392,7 +421,7 @@
 
     <aside class="columna-lateral">
 
-      <section id="contacto" class="tarjeta-lateral hud-panel">
+      <section id="contacto" class="tarjeta-lateral hud-panel" data-hud-track>
         <div class="seccion__meta seccion__meta--chico" aria-hidden="true">LINK // CONTACTO</div>
         <h2 class="seccion__titulo seccion__titulo--chico">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">contact_page</span>
@@ -402,10 +431,16 @@
           <li>
             <span class="material-symbols-outlined icono-contacto" aria-hidden="true">mail</span>
             <a href="mailto:malabo1990@gmail.com">malabo1990@gmail.com</a>
+            <button class="btn-copiar" type="button" data-copy="malabo1990@gmail.com" title="Copiar email" aria-label="Copiar email">
+              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+            </button>
           </li>
           <li>
             <span class="material-symbols-outlined icono-contacto" aria-hidden="true">chat</span>
             <a href="https://wa.me/240555776248" target="_blank" rel="noopener">+240 555 776 248 (WhatsApp)</a>
+            <button class="btn-copiar" type="button" data-copy="+240 555 776 248" title="Copiar teléfono" aria-label="Copiar teléfono">
+              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+            </button>
           </li>
           <li>
             <span class="material-symbols-outlined icono-contacto" aria-hidden="true">terminal</span>
@@ -418,56 +453,62 @@
         </ul>
       </section>
 
-      <section id="habilidades" class="tarjeta-lateral hud-panel">
-        <div class="seccion__meta seccion__meta--chico" aria-hidden="true">SYS // STACK &amp; HABILIDADES</div>
+      <section id="habilidades" class="tarjeta-lateral hud-panel" data-hud-track>
+        <div class="seccion__meta seccion__meta--chico" aria-hidden="true">SYS // STACK INTERACTIVO</div>
         <h2 class="seccion__titulo seccion__titulo--chico">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">construction</span>
           Stack Técnico
         </h2>
 
+        <div id="stackInspector" class="stack-inspector" aria-live="polite">
+          <span class="stack-inspector__label">INSPECTOR // SELECCIONA UN MÓDULO</span>
+          <p id="stackInspectorTexto" class="stack-inspector__texto">
+            Pulsa cualquier herramienta abajo para inspeccionar su aplicación real en proyectos.
+          </p>
+        </div>
+
         <h3 class="subtitulo">Desarrollo &amp; Motores</h3>
         <ul class="lista-chips">
-          <li>Rust</li>
-          <li>Godot Engine</li>
-          <li>Unity 3D</li>
-          <li>C#</li>
-          <li>HTML5 / CSS / JS</li>
-          <li>Raspberry Pi</li>
+          <li><button type="button" class="chip-btn" data-areas="software" data-info="RUST // Ecosistema desktop CraftApps, GDExtension en Vectopen e integraciones MCP/IA.">Rust</button></li>
+          <li><button type="button" class="chip-btn" data-areas="software" data-info="GODOT ENGINE // Editor vectorial Vectopen con renderizado 2D, UI adaptable y herramientas propias.">Godot Engine</button></li>
+          <li><button type="button" class="chip-btn" data-areas="software 3d" data-info="UNITY 3D // Entornos interactivos y desarrollo de videojuegos en C#.">Unity 3D</button></li>
+          <li><button type="button" class="chip-btn" data-areas="software" data-info="C# // Programación orientada a objetos para videojuegos, aplicaciones y tooling.">C#</button></li>
+          <li><button type="button" class="chip-btn" data-areas="software diseno" data-info="HTML5 / CSS / JS // Base de IHTML (Editor & Mirror) y sitios web accesibles como este CV.">HTML5 / CSS / JS</button></li>
+          <li><button type="button" class="chip-btn" data-areas="software 3d" data-info="RASPBERRY PI // Curso de Internet de las Cosas (IoT) y prototipado físico conectado.">Raspberry Pi</button></li>
         </ul>
 
         <h3 class="subtitulo">Diseño &amp; Editorial</h3>
         <ul class="lista-chips">
-          <li>Photoshop</li>
-          <li>Illustrator</li>
-          <li>InDesign</li>
-          <li>Affinity Photo / Designer / Publisher</li>
-          <li>Figma</li>
+          <li><button type="button" class="chip-btn" data-areas="diseno docencia" data-info="PHOTOSHOP // +13 años en retoque, composición gráfica, docencia (Manos K Ríen) y dirección de arte.">Photoshop</button></li>
+          <li><button type="button" class="chip-btn" data-areas="diseno" data-info="ILLUSTRATOR // Branding, logotipos premiados (Euskal Gorrak, FASOCIDE, San Sebastián) e ilustración.">Illustrator</button></li>
+          <li><button type="button" class="chip-btn" data-areas="diseno" data-info="INDESIGN // Maquetación editorial profesional (Gobierno Vasco, CNSE, AransGi, publicaciones).">InDesign</button></li>
+          <li><button type="button" class="chip-btn" data-areas="diseno" data-info="SUITE AFFINITY // Photo, Designer y Publisher para diseño editorial, ilustración y maquetación.">Affinity Photo / Designer / Publisher</button></li>
+          <li><button type="button" class="chip-btn" data-areas="diseno software" data-info="FIGMA // Diseño de interfaces UI/UX y sistemas de diseño para aplicaciones interactivas.">Figma</button></li>
         </ul>
 
         <h3 class="subtitulo">3D, Animación &amp; Vídeo</h3>
         <ul class="lista-chips">
-          <li>Blender 3D</li>
-          <li>Cinema 4D</li>
-          <li>Moho Pro (2D)</li>
-          <li>Rive.app</li>
-          <li>After Effects</li>
-          <li>Premiere Pro</li>
-          <li>DaVinci Resolve</li>
-          <li>Tinkercad</li>
-          <li>Cura / Slic3r</li>
+          <li><button type="button" class="chip-btn" data-areas="3d" data-info="BLENDER 3D // Modelado 3D, iluminación, renderizado y piezas para entornos interactivos e impresión.">Blender 3D</button></li>
+          <li><button type="button" class="chip-btn" data-areas="3d" data-info="CINEMA 4D // Formación especializada en 3D y motion graphics.">Cinema 4D</button></li>
+          <li><button type="button" class="chip-btn" data-areas="3d diseno" data-info="MOHO PRO // Animación 2D profesional por huesos y rigging.">Moho Pro (2D)</button></li>
+          <li><button type="button" class="chip-btn" data-areas="3d software" data-info="RIVE.APP // Animación vectorial interactiva en tiempo real para UI y apps.">Rive.app</button></li>
+          <li><button type="button" class="chip-btn" data-areas="3d diseno" data-info="AFTER EFFECTS // Composición, VFX y motion graphics.">After Effects</button></li>
+          <li><button type="button" class="chip-btn" data-areas="3d diseno" data-info="PREMIERE PRO // Montaje y edición audiovisual.">Premiere Pro</button></li>
+          <li><button type="button" class="chip-btn" data-areas="3d diseno" data-info="DAVINCI RESOLVE // Edición, etalonaje y acabado audiovisual.">DaVinci Resolve</button></li>
+          <li><button type="button" class="chip-btn" data-areas="3d" data-info="TINKERCAD & IMPRESIÓN 3D // Modelado rápido y laminado en Cura / Slic3r para Ender 3 v2 y Colido.">Tinkercad · Cura · Slic3r</button></li>
         </ul>
 
         <h3 class="subtitulo">Competencias</h3>
-        <ul class="lista-chips">
-          <li>Accesibilidad</li>
-          <li>Branding</li>
-          <li>Maquetación</li>
-          <li>Ilustración</li>
-          <li>Diseño Web &amp; UX</li>
-          <li>Apps &amp; Videojuegos</li>
-          <li>Impresión 3D</li>
-          <li>Fotografía</li>
-          <li>Docencia</li>
+        <ul class="lista-chips lista-chips--estatica">
+          <li data-areas="docencia diseno">Accesibilidad</li>
+          <li data-areas="diseno">Branding</li>
+          <li data-areas="diseno">Maquetación</li>
+          <li data-areas="diseno">Ilustración</li>
+          <li data-areas="diseno software">Diseño Web &amp; UX</li>
+          <li data-areas="software 3d">Apps &amp; Videojuegos</li>
+          <li data-areas="3d">Impresión 3D</li>
+          <li data-areas="diseno docencia">Fotografía</li>
+          <li data-areas="docencia">Docencia</li>
         </ul>
 
         <h3 class="subtitulo">Idiomas</h3>
@@ -480,7 +521,7 @@
         </ul>
       </section>
 
-      <section id="premios" class="tarjeta-lateral hud-panel">
+      <section id="premios" class="tarjeta-lateral hud-panel" data-hud-track>
         <div class="seccion__meta seccion__meta--chico" aria-hidden="true">LOG // RECONOCIMIENTOS</div>
         <h2 class="seccion__titulo seccion__titulo--chico">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">workspace_premium</span>
@@ -516,7 +557,7 @@
 </main>
 
 <footer class="pie">
-  <p>SYS.END // &copy; <span id="anio"></span> CASIMIRO ONDO OBIANG · FUI MONOCHROME INTERFACE</p>
+  <p>SYS.END // &copy; <span id="anio"></span> CASIMIRO ONDO OBIANG · TECLAS: [1–6] SECCIÓN · [M] MODO HUD · [ESC] RESET FILTRO</p>
 </footer>
 
 <script src="js/main.js"></script>
