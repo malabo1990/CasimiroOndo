@@ -1,14 +1,17 @@
 document.getElementById("anio").textContent = new Date().getFullYear();
 
 const botonContraste = document.getElementById("botonContraste");
+const textoContraste = document.getElementById("textoContraste");
 const raiz = document.documentElement;
 const CLAVE = "contraste-preferido";
 
 function aplicarContraste(activo) {
   if (activo) {
     raiz.setAttribute("data-contraste", "alto");
+    if (textoContraste) textoContraste.textContent = "MODO OSCURO";
   } else {
     raiz.removeAttribute("data-contraste");
+    if (textoContraste) textoContraste.textContent = "MODO CLARO";
   }
   botonContraste.setAttribute("aria-pressed", String(activo));
 }
@@ -41,6 +44,17 @@ window.addEventListener("scroll", alternarCabecera, { passive: true });
 
 /* Animación de aparición al hacer scroll */
 const secciones = document.querySelectorAll(".seccion, .tarjeta-lateral");
+const revelarSiVisible = () => {
+  const vh = window.innerHeight || 900;
+  secciones.forEach((sec) => {
+    const r = sec.getBoundingClientRect();
+    if (r.top < vh + 60) {
+      sec.classList.add("visible");
+    }
+  });
+};
+revelarSiVisible();
+
 if ("IntersectionObserver" in window) {
   const observador = new IntersectionObserver(
     (entradas) => {
@@ -51,9 +65,13 @@ if ("IntersectionObserver" in window) {
         }
       });
     },
-    { threshold: 0.12 }
+    { threshold: 0.02, rootMargin: "0px 0px 60px 0px" }
   );
-  secciones.forEach((seccion) => observador.observe(seccion));
+  secciones.forEach((seccion) => {
+    if (!seccion.classList.contains("visible")) {
+      observador.observe(seccion);
+    }
+  });
 } else {
   secciones.forEach((seccion) => seccion.classList.add("visible"));
 }
@@ -78,7 +96,7 @@ if ("IntersectionObserver" in window) {
         }
       });
     },
-    { rootMargin: "-45% 0px -50% 0px" }
+    { rootMargin: "-40% 0px -55% 0px" }
   );
   document.querySelectorAll("main section[id]").forEach((seccion) => observadorNav.observe(seccion));
 }

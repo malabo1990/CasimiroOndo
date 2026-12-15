@@ -3,161 +3,397 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Casimiro Ondo Obiang — Diseño Gráfico e Interactivo</title>
-<meta name="description" content="Currículum de Casimiro Ondo Obiang, diseñador gráfico y desarrollador interactivo especializado en accesibilidad.">
+<title>Casimiro Ondo Obiang — FUI // Diseño Multimedia, Software &amp; 3D</title>
+<meta name="description" content="Currículum completo de Casimiro Ondo Obiang: Diseño Multimedia e Interactivo, Desarrollo de Software (Rust, Godot, Unity, Web), Animación 2D/3D, Impresión 3D, Docencia y Accesibilidad.">
 <link rel="icon" type="image/png" href="assets/avatar.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=block" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <a class="salta-contenido" href="#contenido">Saltar al contenido</a>
 
+<div class="hud-grid" aria-hidden="true"></div>
+
 <header class="cabecera">
-  <span class="cabecera__marca">Casimiro Ondo</span>
+  <div class="cabecera__izq">
+    <span class="hud-dot" aria-hidden="true"></span>
+    <span class="cabecera__marca">CASIMIRO.ONDO</span>
+    <span class="cabecera__tag">SYS.2026</span>
+  </div>
   <nav class="cabecera__nav" aria-label="Navegación principal">
-    <a href="#sobre-mi">Perfil</a>
-    <a href="#experiencia">Experiencia</a>
-    <a href="#proyectos">Proyectos</a>
-    <a href="#formacion">Formación</a>
-    <a href="#habilidades">Habilidades</a>
-    <a href="#contacto">Contacto</a>
+    <a href="#sobre-mi">01.PERFIL</a>
+    <a href="#proyectos">02.PROYECTOS</a>
+    <a href="#experiencia">03.EXPERIENCIA</a>
+    <a href="#formacion">04.FORMACIÓN</a>
+    <a href="#trayectoria">05.3D/EXTRA</a>
+    <a href="#habilidades">06.STACK</a>
   </nav>
-  <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false">
-    Alto contraste
+  <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false" title="Alternar entre HUD Negro y HUD Blanco">
+    <span class="material-symbols-outlined" aria-hidden="true">contrast</span>
+    <span id="textoContraste">MODO CLARO</span>
   </button>
 </header>
 
 <main id="contenido">
 
-  <section class="hero">
-    <img class="hero__avatar" src="assets/avatar.png" alt="Ilustración de Casimiro Ondo Obiang, sonriendo, con gafas de sol y barba">
-    <h1 class="hero__nombre">Casimiro Ondo Obiang</h1>
-    <p class="hero__titulo">Diseñador gráfico &amp; desarrollador interactivo</p>
-    <p class="hero__ubicacion">Malabo, Guinea Ecuatorial</p>
-    <div class="hero__acciones">
-      <a class="boton boton--relleno" href="assets/CV-Casimiro-Ondo-Obiang.pdf" download>Descargar CV en PDF</a>
-      <a class="boton boton--borde" href="https://wa.me/240555776248" target="_blank" rel="noopener">Contactar por WhatsApp</a>
+  <section class="hero hud-panel">
+    <div class="hud-barra-top" aria-hidden="true">
+      <span>ID // CASIMIRO ONDO OBIANG AYEVEGUE</span>
+      <span>COORD // 3°45'N 8°46'E · MALABO / ESPAÑA</span>
+    </div>
+
+    <div class="hero__visor">
+      <div class="hero__marco-avatar">
+        <span class="marco-etiqueta" aria-hidden="true">IMG_01</span>
+        <img class="hero__avatar" src="assets/avatar.png" alt="Ilustración de perfil de Casimiro Ondo Obiang, sonriendo, con gafas de sol y barba">
+      </div>
+
+      <div class="hero__datos">
+        <p class="hero__codigo">EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS</p>
+        <h1 class="hero__nombre">Casimiro Ondo Obiang</h1>
+        <p class="hero__titulo">
+          Diseñador Multimedia e Interactivo &amp; Desarrollador de Software Creativo
+        </p>
+        <p class="hero__subtitulo">
+          Diseño Editorial · Apps &amp; Motores en Rust / Godot / Unity · Animación 2D/3D · Impresión 3D · Accesibilidad &amp; Docencia
+        </p>
+
+        <div class="hero__metricas" aria-label="Resumen rápido">
+          <div class="metrica">
+            <span class="metrica__valor">+13</span>
+            <span class="metrica__clave">AÑOS EXP.</span>
+          </div>
+          <div class="metrica">
+            <span class="metrica__valor">RUST · C#</span>
+            <span class="metrica__clave">SOFTWARE &amp; WEB</span>
+          </div>
+          <div class="metrica">
+            <span class="metrica__valor">2D / 3D</span>
+            <span class="metrica__clave">ANIM. &amp; IMP. 3D</span>
+          </div>
+          <div class="metrica">
+            <span class="metrica__valor">5</span>
+            <span class="metrica__clave">IDIOMAS + BRAILLE</span>
+          </div>
+        </div>
+
+        <div class="hero__acciones">
+          <a class="boton boton--relleno" href="assets/CV-Casimiro-Ondo-Obiang.pdf" download>
+            <span class="material-symbols-outlined" aria-hidden="true">download</span>
+            DESCARGAR CV PDF
+          </a>
+          <a class="boton boton--borde" href="https://wa.me/240555776248" target="_blank" rel="noopener">
+            <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+            WHATSAPP
+          </a>
+          <a class="boton boton--borde" href="https://github.com/malabo1990" target="_blank" rel="noopener">
+            <span class="material-symbols-outlined" aria-hidden="true">code</span>
+            GITHUB
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
   <div class="disposicion">
     <div class="columna-principal">
 
-      <section id="sobre-mi" class="seccion">
+      <section id="sobre-mi" class="seccion hud-panel">
+        <div class="seccion__meta" aria-hidden="true">SEC-01 // PERFIL &amp; CAPACIDADES</div>
         <h2 class="seccion__titulo">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">person</span>
-          Perfil
+          Perfil Profesional
         </h2>
         <p class="parrafo-destacado">
-          Diseñador gráfico con más de 13 años de experiencia en diseño editorial, identidad visual
-          y multimedia. Dominio de Adobe Photoshop, Illustrator e InDesign. Especialista en
-          accesibilidad y comunicación visual inclusiva.
+          Diseñador multimedia e interactivo, desarrollador de herramientas creativas y especialista
+          en accesibilidad con más de 13 años de trayectoria entre España y Guinea Ecuatorial.
+          Combino diseño editorial y branding con programación en Rust, C#, HTML5 y motores
+          como Godot y Unity, además de animación 2D/3D, impresión 3D y docencia técnica.
         </p>
+        <p class="parrafo-secundario">
+          Mi experiencia como persona sordociega me aporta precisión extrema en el detalle,
+          visión global e inventiva para diseñar software, interfaces, entornos 3D y productos
+          digitales verdaderamente accesibles y funcionales.
+        </p>
+
+        <div class="grid-areas">
+          <div class="bloque-area">
+            <span class="bloque-area__idx">01</span>
+            <h3>Diseño &amp; Editorial</h3>
+            <p>Identidad visual, branding, maquetación editorial, ilustración, fotografía y comunicación inclusiva.</p>
+          </div>
+          <div class="bloque-area">
+            <span class="bloque-area__idx">02</span>
+            <h3>Software &amp; Videojuegos</h3>
+            <p>Desarrollo de apps creativas en Rust, editores interactivos, Godot Engine, Unity 3D, C# y web HTML5/CSS/JS.</p>
+          </div>
+          <div class="bloque-area">
+            <span class="bloque-area__idx">03</span>
+            <h3>3D, Vídeo &amp; Fabricación</h3>
+            <p>Modelado y cortometrajes 3D, animación 2D (Moho Pro, Rive), edición audiovisual e impresión 3D.</p>
+          </div>
+          <div class="bloque-area">
+            <span class="bloque-area__idx">04</span>
+            <h3>Accesibilidad &amp; Docencia</h3>
+            <p>Diseño para todos, lengua de signos (LSE/LSGE), Braille, formación técnica y ponencias universitarias.</p>
+          </div>
+        </div>
       </section>
 
-      <section id="experiencia" class="seccion">
-        <h2 class="seccion__titulo">
-          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">work</span>
-          Experiencia
-        </h2>
-        <ol class="linea-tiempo">
-          <li>
-            <span class="linea-tiempo__fecha">2025</span>
-            <h3>Ilustrador, libro infantil «Los Mágicos»</h3>
-            <p>MagicSign · Remoto</p>
-            <p class="linea-tiempo__nota">Ilustraciones originales para publicación infantil.</p>
-          </li>
-          <li>
-            <span class="linea-tiempo__fecha">2022</span>
-            <h3>Diseñador web, gráfico y 3D</h3>
-            <p>ZMATRADING · Remoto</p>
-            <p class="linea-tiempo__nota">Diseño gráfico, identidad visual, maquetación web y modelado 3D.</p>
-          </li>
-          <li>
-            <span class="linea-tiempo__fecha">2018-2019</span>
-            <h3>Diseñador gráfico</h3>
-            <p>Casal Jove, Ayuntamiento de Sagunto · España</p>
-            <p class="linea-tiempo__nota">Diseño de materiales de comunicación institucional.</p>
-          </li>
-          <li>
-            <span class="linea-tiempo__fecha">2019</span>
-            <h3>Experto en Accesibilidad y Diseño para Todos</h3>
-            <p>Casa Batlló · Barcelona</p>
-          </li>
-          <li>
-            <span class="linea-tiempo__fecha">2015</span>
-            <h3>Diseñador gráfico y ayudante de dirección de arte</h3>
-            <p>Guinea Digital / Ekos · Malabo</p>
-            <p class="linea-tiempo__nota">Branding, maquetación editorial y diseño de campañas.</p>
-          </li>
-          <li>
-            <span class="linea-tiempo__fecha">2014-2015</span>
-            <h3>Fundador — Creative Graphic</h3>
-            <p>Estudio propio · Malabo</p>
-            <p class="linea-tiempo__nota">Creación y gestión de estudio de diseño gráfico y multimedia.</p>
-          </li>
-          <li>
-            <span class="linea-tiempo__fecha">2013</span>
-            <h3>Maquetación editorial</h3>
-            <p>CNSE / Gobierno Vasco · España</p>
-            <p class="linea-tiempo__nota">Folletos y materiales para confederaciones nacionales de sordos.</p>
-          </li>
-        </ol>
-      </section>
-
-      <section id="proyectos" class="seccion">
+      <section id="proyectos" class="seccion hud-panel">
+        <div class="seccion__meta" aria-hidden="true">SEC-02 // I+D · SOFTWARE PROPIO</div>
         <h2 class="seccion__titulo">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">hub</span>
-          Proyectos personales
+          Proyectos Personales y Software
         </h2>
         <div class="tarjetas-proyecto">
           <article class="tarjeta-proyecto">
-            <h3>IHTML</h3>
+            <div class="tarjeta-proyecto__head">
+              <span class="tag-tech">HTML5 · CSS · JS · TAURI/RUST</span>
+              <h3>IHTML</h3>
+            </div>
             <p>
-              Aplicación multiplataforma de creación y distribución de contenido interactivo, con dos
-              entornos: <strong>Editor</strong> (crear y editar interfaces, animaciones e interacciones
-              en HTML/CSS/JS) y <strong>Mirror</strong> (abrir, ejecutar e interactuar con los
-              proyectos ya creados).
+              Aplicación multiplataforma de creación y distribución de contenido interactivo con dos
+              entornos: <strong>Editor</strong> (interfaces, curvas de animación e interacciones) y
+              <strong>Mirror</strong> (ejecución e interacción directa con proyectos creados).
             </p>
             <a class="enlace-proyecto" href="https://malabo1990.github.io/ihtml-web/" target="_blank" rel="noopener">
-              Ver sitio de IHTML ↗
+              ABRIR SITIO IHTML ↗
             </a>
           </article>
+
           <article class="tarjeta-proyecto">
-            <h3>Vectopen</h3>
+            <div class="tarjeta-proyecto__head">
+              <span class="tag-tech">GODOT ENGINE · RUST GDEXTENSION</span>
+              <h3>Vectopen</h3>
+            </div>
             <p>
-              Editor vectorial de código abierto, construido con Godot Engine, para Windows, macOS,
-              iOS y Android. Ofrece <strong>tres modos de interfaz adaptables</strong> (Smart Panel
-              propio, Modern Panel estilo Figma y Professional Panel estilo Affinity/Illustrator) para
-              adaptarse al flujo de trabajo de cada usuario.
+              Editor vectorial de código abierto multiplataforma con <strong>tres modos de interfaz
+              adaptables</strong> (Smart, Modern y Professional), motor vectorial en GDScript + Rust,
+              formato nativo y arquitectura modular.
             </p>
             <a class="enlace-proyecto" href="https://malabo1990.github.io/vectopen-web/" target="_blank" rel="noopener">
-              Ver sitio de Vectopen ↗
+              ABRIR SITIO VECTOPEN ↗
             </a>
+          </article>
+
+          <article class="tarjeta-proyecto">
+            <div class="tarjeta-proyecto__head">
+              <span class="tag-tech">RUST · ECOSISTEMA DESKTOP</span>
+              <h3>Suite CraftApps</h3>
+            </div>
+            <p>
+              Conjunto de aplicaciones nativas de creación gráfica, edición y diseño desarrolladas en
+              Rust (<em>PhotoCraft, VectorCraft, DesignCraft, EffectCraft, FilmCraft, LightCraft, PDFCraft</em>)
+              con foco en rendimiento y control directo.
+            </p>
+            <a class="enlace-proyecto" href="https://github.com/malabo1990" target="_blank" rel="noopener">
+              VER REPOSITORIOS ↗
+            </a>
+          </article>
+
+          <article class="tarjeta-proyecto">
+            <div class="tarjeta-proyecto__head">
+              <span class="tag-tech">ANIMACIÓN 3D · ENTORNO INTERACTIVO</span>
+              <h3>Cortometraje 3D &amp; Visual</h3>
+            </div>
+            <p>
+              Dirección y desarrollo de proyecto de animación 3D, videojuegos y entornos interactivos
+              (<em>IES Camp de Morvedre</em>), integrando modelado, iluminación, guion visual y edición.
+            </p>
           </article>
         </div>
       </section>
 
-      <section id="formacion" class="seccion">
+      <section id="experiencia" class="seccion hud-panel">
+        <div class="seccion__meta" aria-hidden="true">SEC-03 // HISTORIAL CRONOLÓGICO</div>
+        <h2 class="seccion__titulo">
+          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">work</span>
+          Experiencia Profesional Completa
+        </h2>
+        <ol class="linea-tiempo">
+          <li>
+            <span class="linea-tiempo__fecha">2025 — 2026</span>
+            <h3>Ilustrador del libro infantil «Los Mágicos»</h3>
+            <p class="linea-tiempo__org">MagicSign · Remoto</p>
+            <p class="linea-tiempo__nota">Ilustraciones originales y dirección visual para publicación infantil.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2022 — ACTUALIDAD</span>
+            <h3>Diseñador web, gráfico y 3D</h3>
+            <p class="linea-tiempo__org">ZMATRADING · Remoto</p>
+            <p class="linea-tiempo__nota">Diseño gráfico, identidad visual, maquetación web y modelado 3D.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2021 — ACTUALIDAD</span>
+            <h3>Administrador de BLOGE</h3>
+            <p class="linea-tiempo__org">BLOGE · Bata, Guinea Ecuatorial</p>
+            <p class="linea-tiempo__nota">Gestión y administración de plataforma digital y contenidos.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2021</span>
+            <h3>Corrector de estilo, desarrollador app y web</h3>
+            <p class="linea-tiempo__org">Eg Sport · Malabo, Guinea Ecuatorial</p>
+            <p class="linea-tiempo__nota">Desarrollo de aplicación y sitio web junto con corrección de estilo editorial.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2019</span>
+            <h3>Experto en Accesibilidad y Diseño para Todos</h3>
+            <p class="linea-tiempo__org">Casa Batlló · Barcelona, España</p>
+            <p class="linea-tiempo__nota">Asesoría y evaluación en accesibilidad universal y experiencias inclusivas.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2018 — 2019</span>
+            <h3>Diseñador gráfico</h3>
+            <p class="linea-tiempo__org">Casal Jove, Ayuntamiento de Sagunto · España</p>
+            <p class="linea-tiempo__nota">Diseño de materiales gráficos y comunicación institucional juvenil.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2017</span>
+            <h3>Profesor de Curso de Fotografía</h3>
+            <p class="linea-tiempo__org">Asociación Cultural «Manos K Ríen» · San Sebastián</p>
+            <p class="linea-tiempo__nota">Docencia práctica de fotografía y composición visual.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2015</span>
+            <h3>Profesor de Lengua de Signos y Lectura y Escritura</h3>
+            <p class="linea-tiempo__org">Centro Cultural de España en Malabo · Guinea Ecuatorial</p>
+            <p class="linea-tiempo__nota">Formación en lengua de signos y alfabetización inclusiva.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2015</span>
+            <h3>Diseñador gráfico y ayudante de dirección de arte</h3>
+            <p class="linea-tiempo__org">Guinea Digital / Ekos · Malabo</p>
+            <p class="linea-tiempo__nota">Branding, maquetación editorial y diseño de campañas.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2014 — 2015</span>
+            <h3>Fundador — Creative Graphic (Estudio Multimedia e Interactivo)</h3>
+            <p class="linea-tiempo__org">Estudio propio · Malabo</p>
+            <p class="linea-tiempo__nota">Creación y dirección de estudio de diseño gráfico, web y multimedia.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2013</span>
+            <h3>Maquetación editorial y Diseño gráfico</h3>
+            <p class="linea-tiempo__org">Gobierno Vasco · CNSE · Horregatik / AransGi · Tarín Cerezuela</p>
+            <p class="linea-tiempo__nota">
+              Folleto <em>«Esquema de estrategias de comunicación con personas sordas»</em> (Dpto. Educación Gobierno Vasco),
+              folletos de Juventud Sorda (CNSE), prácticas en Horregatik / AransGi (Donostia) y logotipo Tarín Cerezuela (Sagunto).
+            </p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2012 — 2013</span>
+            <h3>Profesor de Photoshop e Informática</h3>
+            <p class="linea-tiempo__org">Manos K Ríen · Asociación de Personas Sordas de Gipuzkoa</p>
+            <p class="linea-tiempo__nota">Impartición de cursos de retoque digital e informática básica.</p>
+          </li>
+          <li>
+            <span class="linea-tiempo__fecha">2011 — 2012</span>
+            <h3>Diseño de identidad y maquetación</h3>
+            <p class="linea-tiempo__org">AransGi · ESHIE (País Vasco)</p>
+            <p class="linea-tiempo__nota">Maquetación general en AransGi y diseño de logotipo para ESHIE (Asociación de Intérpretes de LSE).</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="formacion" class="seccion hud-panel">
+        <div class="seccion__meta" aria-hidden="true">SEC-04 // EDUCACIÓN &amp; ESPECIALIZACIÓN</div>
         <h2 class="seccion__titulo">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">school</span>
-          Formación
+          Formación Académica y Complementaria
         </h2>
-        <ul class="lista-simple">
-          <li><strong>2017-2019</strong> — Técnico Superior en Animación 3D, juegos y entornos interactivos</li>
-          <li><strong>2011-2013</strong> — Técnico Superior en Diseño y Producción Editorial</li>
-        </ul>
+
+        <div class="subbloques-formacion">
+          <div>
+            <h3 class="subtitulo-hud">TITULACIÓN OFICIAL</h3>
+            <ul class="lista-hud">
+              <li>
+                <span class="fecha-badge">2017 — 2019</span>
+                <strong>Técnico Superior en Animación 3D, Juegos y Entornos Interactivos</strong>
+              </li>
+              <li>
+                <span class="fecha-badge">2011 — 2013</span>
+                <strong>Técnico Superior en Diseño y Producción Editorial</strong>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="subtitulo-hud">CURSOS COMPLEMENTARIOS</h3>
+            <ul class="lista-hud">
+              <li>
+                <span class="fecha-badge">2018</span>
+                <span>Curso de Internet de las Cosas (IoT) con <strong>Raspberry Pi</strong></span>
+              </li>
+              <li>
+                <span class="fecha-badge">2018</span>
+                <span>Curso de <strong>Cinema 4D</strong> (Software 3D)</span>
+              </li>
+              <li>
+                <span class="fecha-badge">2017</span>
+                <span>Curso de <strong>Materiales Digitales y Móviles Accesibles</strong> para todos</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="trayectoria" class="seccion hud-panel">
+        <div class="seccion__meta" aria-hidden="true">SEC-05 // HARDWARE · ACTIVISMO · DEPORTE</div>
+        <h2 class="seccion__titulo">
+          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">deployed_code</span>
+          Impresión 3D, Ponencias y Trayectoria Deportiva
+        </h2>
+
+        <div class="tarjetas-proyecto">
+          <article class="tarjeta-proyecto">
+            <div class="tarjeta-proyecto__head">
+              <span class="tag-tech">FABRICACIÓN DIGITAL</span>
+              <h3>Impresión 3D</h3>
+            </div>
+            <p>
+              Preparación, calibración y prototipado táctil/funcional con <strong>Ultimaker Cura</strong>,
+              <strong>Slic3r</strong> y <strong>Print-Rite Colido</strong> en impresoras
+              <em>Creality Ender 3 v2</em>, <em>Colido DIY / D1315</em> y <em>Prusa</em> (casera).
+            </p>
+          </article>
+
+          <article class="tarjeta-proyecto">
+            <div class="tarjeta-proyecto__head">
+              <span class="tag-tech">DIVULGACIÓN &amp; ASOCIACIONISMO</span>
+              <h3>Ponencias y Voluntariado</h3>
+            </div>
+            <p>
+              Ponencias sobre tecnología y personas sordociegas en la <strong>UPV-EHU</strong>.
+              Cargos en juntas directivas y comisiones en <em>Asoc. de Personas Sordas de Gipuzkoa,
+              Manos K Ríen, Mintzagor, Asocide y MagicSign</em>. Monitor de tiempo libre, teatro y cortometrajes.
+            </p>
+          </article>
+
+          <article class="tarjeta-proyecto">
+            <div class="tarjeta-proyecto__head">
+              <span class="tag-tech">ALTO RENDIMIENTO</span>
+              <h3>Deporte y Récords</h3>
+            </div>
+            <p>
+              Reconocido en 2009 como <strong>«Mejor deportista de Gipuzkoa»</strong> por la Diputación Foral
+              de Gipuzkoa. Atleta en la <strong>selección española de personas sordas y ciegas</strong>,
+              logrando varios récords nacionales.
+            </p>
+          </article>
+        </div>
       </section>
 
     </div>
 
     <aside class="columna-lateral">
 
-      <section id="contacto" class="tarjeta-lateral">
+      <section id="contacto" class="tarjeta-lateral hud-panel">
+        <div class="seccion__meta seccion__meta--chico" aria-hidden="true">LINK // CONTACTO</div>
         <h2 class="seccion__titulo seccion__titulo--chico">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">contact_page</span>
           Contacto
@@ -172,43 +408,66 @@
             <a href="https://wa.me/240555776248" target="_blank" rel="noopener">+240 555 776 248 (WhatsApp)</a>
           </li>
           <li>
+            <span class="material-symbols-outlined icono-contacto" aria-hidden="true">terminal</span>
+            <a href="https://github.com/malabo1990" target="_blank" rel="noopener">github.com/malabo1990</a>
+          </li>
+          <li>
             <img class="icono-contacto icono-catedral" src="assets/catedral.png" alt="" aria-hidden="true">
             <span>Malabo, Guinea Ecuatorial</span>
           </li>
         </ul>
       </section>
 
-      <section id="habilidades" class="tarjeta-lateral">
+      <section id="habilidades" class="tarjeta-lateral hud-panel">
+        <div class="seccion__meta seccion__meta--chico" aria-hidden="true">SYS // STACK &amp; HABILIDADES</div>
         <h2 class="seccion__titulo seccion__titulo--chico">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">construction</span>
-          Habilidades
+          Stack Técnico
         </h2>
 
-        <h3 class="subtitulo">Software</h3>
+        <h3 class="subtitulo">Desarrollo &amp; Motores</h3>
+        <ul class="lista-chips">
+          <li>Rust</li>
+          <li>Godot Engine</li>
+          <li>Unity 3D</li>
+          <li>C#</li>
+          <li>HTML5 / CSS / JS</li>
+          <li>Raspberry Pi</li>
+        </ul>
+
+        <h3 class="subtitulo">Diseño &amp; Editorial</h3>
         <ul class="lista-chips">
           <li>Photoshop</li>
           <li>Illustrator</li>
           <li>InDesign</li>
-          <li>Affinity</li>
+          <li>Affinity Photo / Designer / Publisher</li>
+          <li>Figma</li>
+        </ul>
+
+        <h3 class="subtitulo">3D, Animación &amp; Vídeo</h3>
+        <ul class="lista-chips">
+          <li>Blender 3D</li>
+          <li>Cinema 4D</li>
+          <li>Moho Pro (2D)</li>
+          <li>Rive.app</li>
+          <li>After Effects</li>
           <li>Premiere Pro</li>
           <li>DaVinci Resolve</li>
-          <li>Blender 3D</li>
-          <li>Unity 3D</li>
-          <li>Godot Engine</li>
-          <li>HTML5 / C#</li>
-          <li>After Effects</li>
-          <li>Figma</li>
-          <li>Rive.app</li>
+          <li>Tinkercad</li>
+          <li>Cura / Slic3r</li>
         </ul>
 
         <h3 class="subtitulo">Competencias</h3>
         <ul class="lista-chips">
+          <li>Accesibilidad</li>
           <li>Branding</li>
           <li>Maquetación</li>
           <li>Ilustración</li>
-          <li>Diseño web</li>
-          <li>Accesibilidad</li>
+          <li>Diseño Web &amp; UX</li>
+          <li>Apps &amp; Videojuegos</li>
+          <li>Impresión 3D</li>
           <li>Fotografía</li>
+          <li>Docencia</li>
         </ul>
 
         <h3 class="subtitulo">Idiomas</h3>
@@ -216,11 +475,13 @@
           <li>Castellano — <em>Nativo</em></li>
           <li>LSE (Lengua de Signos Española) — <em>Nativo</em></li>
           <li>LSGE (Guinea Ecuatorial) — <em>Fluido</em></li>
+          <li>Braille — <em>Lectoescritura</em></li>
           <li>Inglés — <em>Técnico</em></li>
         </ul>
       </section>
 
-      <section id="premios" class="tarjeta-lateral">
+      <section id="premios" class="tarjeta-lateral hud-panel">
+        <div class="seccion__meta seccion__meta--chico" aria-hidden="true">LOG // RECONOCIMIENTOS</div>
         <h2 class="seccion__titulo seccion__titulo--chico">
           <span class="material-symbols-outlined icono-titulo" aria-hidden="true">workspace_premium</span>
           Premios
@@ -228,15 +489,23 @@
         <ul class="lista-simple lista-simple--premios">
           <li>
             <span class="material-symbols-outlined icono-premio" aria-hidden="true">workspace_premium</span>
+            <span>Diseño de Logotipo — <em>FASOCIDE, 2016</em></span>
+          </li>
+          <li>
+            <span class="material-symbols-outlined icono-premio" aria-hidden="true">workspace_premium</span>
             <span>Logotipo Comisión Juventud — <em>Euskal Gorrak, 2014</em></span>
           </li>
           <li>
             <span class="material-symbols-outlined icono-premio" aria-hidden="true">workspace_premium</span>
-            <span>Pañuelo Semana Grande — <em>San Sebastián, 2013</em></span>
+            <span>Pañuelo Semana Grande — <em>Ayto. San Sebastián, 2013</em></span>
           </li>
           <li>
             <span class="material-symbols-outlined icono-premio" aria-hidden="true">workspace_premium</span>
-            <span>Diseño de Logotipo — <em>FASOCIDE, 2016</em></span>
+            <span>4º Premio Cartel «Travesía» — <em>FP Don Bosco, 2013</em></span>
+          </li>
+          <li>
+            <span class="material-symbols-outlined icono-premio" aria-hidden="true">emoji_events</span>
+            <span>Mejor Deportista de Gipuzkoa — <em>Diputación Foral, 2009</em></span>
           </li>
         </ul>
       </section>
@@ -247,7 +516,7 @@
 </main>
 
 <footer class="pie">
-  <p>&copy; <span id="anio"></span> Casimiro Ondo Obiang</p>
+  <p>SYS.END // &copy; <span id="anio"></span> CASIMIRO ONDO OBIANG · FUI MONOCHROME INTERFACE</p>
 </footer>
 
 <script src="js/main.js"></script>
