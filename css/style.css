@@ -21,7 +21,7 @@
 :root[data-contraste="alto"] {
   /* HUD Light / Papel Técnico (Blanco puro + Negro puro) */
   --fondo: #ffffff;
-  --fondo-panel: rgba(250, 250, 252, 0.92);
+  --fondo-panel: rgba(250, 250, 252, 0.94);
   --fondo-elevado: rgba(240, 240, 244, 0.96);
   --texto: #050506;
   --texto-tenue: #3f3f46;
@@ -34,9 +34,7 @@
   --glow: 0 0 0 transparent;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html {
   scroll-behavior: smooth;
@@ -78,6 +76,23 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* Sprite SVG oculto + icono FUI base */
+.fui-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fui-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
 }
 
 /* Canvas vectorial FUI de fondo */
@@ -139,9 +154,7 @@ body {
   padding: 1.5rem;
 }
 
-.hud-boot__svg {
-  overflow: visible;
-}
+.hud-boot__svg { overflow: visible; }
 
 .boot-ring {
   fill: none;
@@ -169,10 +182,7 @@ body {
   animation: girar-cw 2.2s linear infinite;
 }
 
-.boot-tick {
-  stroke: var(--acento);
-  stroke-width: 2;
-}
+.boot-tick { stroke: var(--acento); stroke-width: 2; }
 
 .hud-boot__title {
   font-family: var(--fuente-mono);
@@ -213,7 +223,7 @@ body {
   opacity: 0.65;
 }
 
-/* Mira táctica flotante (no oculta el cursor nativo) */
+/* Mira táctica flotante */
 .hud-reticle {
   position: fixed;
   top: 0;
@@ -227,9 +237,7 @@ body {
   transition: opacity 0.2s ease, width 0.16s ease, height 0.16s ease;
 }
 
-.hud-reticle.visible {
-  opacity: 0.65;
-}
+.hud-reticle.visible { opacity: 0.65; }
 
 .hud-reticle.lock {
   width: 48px;
@@ -265,7 +273,7 @@ body {
   .hud-reticle { display: none; }
 }
 
-/* Regla lateral de telemetría (pantallas >= 1320px) */
+/* Regla lateral de telemetría */
 .hud-rail {
   position: fixed;
   right: 16px;
@@ -401,7 +409,7 @@ button:focus-visible {
   width: min(1160px, calc(100vw - 24px));
   height: var(--cabecera-alto);
   padding: 0 clamp(0.75rem, 1.8vw, 1.2rem);
-  background: color-mix(in srgb, var(--fondo) 82%, transparent);
+  background: color-mix(in srgb, var(--fondo) 86%, transparent);
   backdrop-filter: blur(14px);
   border: 1px solid var(--borde);
   box-shadow: var(--glow);
@@ -500,10 +508,64 @@ button:focus-visible {
   border-bottom-color: var(--acento);
 }
 
+.boton-contraste.boton-menu {
+  display: none;
+}
+
+/* Menú móvil desplegable */
+.menu-movil {
+  position: fixed;
+  top: calc(var(--cabecera-alto) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1160px, calc(100vw - 24px));
+  z-index: 29;
+  padding: 0.65rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.4rem;
+}
+
+.menu-movil[hidden] {
+  display: none;
+}
+
+.menu-movil a {
+  font-family: var(--fuente-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--borde);
+  background: var(--fondo-elevado);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.menu-movil a:hover,
+.menu-movil a:focus-visible {
+  background: var(--acento);
+  color: var(--acento-inv);
+}
+
 @media (max-width: 980px) {
   .cabecera__nav,
   .cabecera__tag,
   .cabecera__tele {
+    display: none;
+  }
+  .boton-contraste.boton-menu {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 560px) {
+  .cabecera__marca {
+    font-size: 0.78rem;
+  }
+  .boton-contraste {
+    padding: 0.38rem 0.48rem;
+  }
+  .boton-contraste span {
     display: none;
   }
 }
@@ -511,7 +573,7 @@ button:focus-visible {
 .boton-contraste {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.32rem;
   flex-shrink: 0;
   background: transparent;
   color: var(--texto);
@@ -526,7 +588,7 @@ button:focus-visible {
   transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
 }
 
-.boton-contraste .material-symbols-outlined { font-size: 14px; }
+.boton-contraste .fui-icon { width: 14px; height: 14px; }
 
 .boton-contraste:hover {
   background: var(--acento);
@@ -547,11 +609,16 @@ button:focus-visible {
     var(--spot),
     transparent 70%
   );
-  transition: border-color 0.25s ease, opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 0.25s ease, opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
 }
 
 .hud-panel:hover {
   border-color: rgba(180, 180, 190, 0.48);
+}
+
+.hud-panel.panel-ping {
+  border-color: var(--acento) !important;
+  box-shadow: 0 0 0 1px var(--acento), 0 0 28px rgba(255, 255, 255, 0.16);
 }
 
 .hud-panel::before,
@@ -585,9 +652,7 @@ button:focus-visible {
 }
 
 /* Haz de luz recorriendo el borde superior del Hero */
-.hud-panel--hero {
-  overflow: hidden;
-}
+.hud-panel--hero { overflow: hidden; }
 
 .hud-beam {
   position: absolute;
@@ -631,7 +696,6 @@ button:focus-visible {
   color: var(--texto-tenue);
 }
 
-/* Barras de señal / ecualizador HUD */
 .hud-signal {
   display: inline-flex;
   align-items: flex-end;
@@ -699,7 +763,6 @@ button:focus-visible {
 .marco-etiqueta { top: 6px; left: 8px; }
 .marco-pie { bottom: 6px; right: 8px; }
 
-/* 3 anillos mecánicos SVG contrarrotatorios */
 .marco-svg {
   position: absolute;
   inset: 0;
@@ -793,7 +856,6 @@ button:focus-visible {
   color: var(--texto-tenue);
 }
 
-/* Título con efecto glitch táctico al hover */
 .hero__nombre {
   position: relative;
   display: inline-block;
@@ -832,7 +894,6 @@ button:focus-visible {
   font-size: 0.9rem;
 }
 
-/* Métricas con barras de carga FUI */
 .hero__metricas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -910,7 +971,7 @@ button:focus-visible {
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.48rem;
   padding: 0.6rem 1.15rem;
   font-family: var(--fuente-mono);
   font-size: 0.78rem;
@@ -935,17 +996,13 @@ button:focus-visible {
 
 .boton:hover::after { left: 140%; }
 
-.boton .material-symbols-outlined { font-size: 16px; }
-
 .boton--relleno {
   background: var(--acento);
   color: var(--acento-inv);
 }
 
 .boton--relleno:hover,
-.boton--relleno:focus-visible {
-  transform: translateY(-2px);
-}
+.boton--relleno:focus-visible { transform: translateY(-2px); }
 
 .boton--borde {
   background: transparent;
@@ -1042,7 +1099,7 @@ button:focus-visible {
   letter-spacing: 0.06em;
 }
 
-/* Disposición en dos columnas */
+/* Disposición en dos columnas (sin sticky que bloquee #premios) */
 .disposicion {
   max-width: 1160px;
   width: calc(100vw - 24px);
@@ -1062,8 +1119,6 @@ button:focus-visible {
 
 .columna-lateral {
   min-width: 0;
-  position: sticky;
-  top: calc(var(--cabecera-alto) + 1rem);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -1071,23 +1126,20 @@ button:focus-visible {
 
 @media (max-width: 920px) {
   .disposicion { grid-template-columns: 1fr; }
-  .columna-lateral { position: static; }
 }
 
-/* Secciones con entrada holográfica */
+/* Secciones con entrada limpia (nunca se quedan ocultas) */
 .seccion,
 .tarjeta-lateral {
   padding: 1.35rem 1.5rem;
   opacity: 0;
-  transform: translateY(18px);
-  clip-path: inset(0 0 10% 0);
+  transform: translateY(16px);
 }
 
 .seccion.visible,
 .tarjeta-lateral.visible {
   opacity: 1;
   transform: translateY(0);
-  clip-path: inset(0 0 0 0);
 }
 
 .seccion__meta {
@@ -1120,16 +1172,19 @@ button:focus-visible {
   padding-bottom: 0.55rem;
 }
 
-.material-symbols-outlined {
-  font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24;
-  line-height: 1;
-  display: inline-flex;
+.seccion__contador {
+  margin-left: auto;
+  font-family: var(--fuente-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--texto-tenue);
 }
 
 .icono-titulo {
-  font-size: 20px;
+  width: 20px;
+  height: 20px;
   color: var(--acento);
-  flex-shrink: 0;
 }
 
 .parrafo-destacado {
@@ -1162,14 +1217,17 @@ button:focus-visible {
   border: 1px solid var(--borde);
   background: var(--fondo-elevado);
   padding: 0.95rem 1rem;
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.bloque-area:hover,
-.bloque-area.activo {
+.bloque-area:hover {
   border-color: var(--borde-fuerte);
   transform: translateY(-2px);
-  box-shadow: var(--glow);
+}
+
+.bloque-area.activo {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 1px var(--acento) inset;
 }
 
 .bloque-area__idx {
@@ -1297,17 +1355,19 @@ button:focus-visible {
 
 .linea-tiempo li {
   position: relative;
-  padding: 0 0 1.25rem 1.45rem;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  padding: 0.45rem 0.75rem 1.1rem 1.4rem;
+  margin-bottom: 0.35rem;
+  border: 1px solid transparent;
+  transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
-.linea-tiempo li:last-child { padding-bottom: 0.2rem; }
+.linea-tiempo li:last-child { padding-bottom: 0.45rem; }
 
 .linea-tiempo li::before {
   content: "";
   position: absolute;
   left: -4.5px;
-  top: 0.35rem;
+  top: 0.8rem;
   width: 8px;
   height: 8px;
   background: var(--acento);
@@ -1318,6 +1378,11 @@ button:focus-visible {
 .linea-tiempo li:hover::before {
   transform: scale(1.45);
   box-shadow: 0 0 10px var(--acento);
+}
+
+.linea-tiempo li.filtrado-destacado {
+  background: var(--fondo-elevado);
+  border-color: var(--borde-fuerte);
 }
 
 .linea-tiempo__fecha {
@@ -1353,8 +1418,17 @@ button:focus-visible {
 }
 
 /* Estados de filtrado */
-.filtrado-atenuado { opacity: 0.22 !important; }
-.filtrado-destacado { border-color: var(--borde-fuerte) !important; }
+.filtrado-oculto {
+  display: none !important;
+}
+
+.filtrado-atenuado {
+  opacity: 0.24 !important;
+}
+
+.filtrado-destacado {
+  border-color: var(--borde-fuerte) !important;
+}
 
 /* Formación */
 .subbloques-formacion {
@@ -1508,7 +1582,7 @@ button:focus-visible {
   background: transparent;
   color: var(--texto-tenue);
   border: 1px solid var(--borde);
-  padding: 0.22rem;
+  padding: 0.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1517,18 +1591,19 @@ button:focus-visible {
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
-.btn-copiar .material-symbols-outlined { font-size: 14px; }
+.btn-copiar .fui-icon { width: 13px; height: 13px; }
 
-.btn-copiar:hover {
+.btn-copiar:hover,
+.btn-copiar.copiado {
   color: var(--acento-inv);
   background: var(--acento);
   border-color: var(--acento);
 }
 
 .icono-contacto {
-  font-size: 18px;
+  width: 17px;
+  height: 17px;
   color: var(--acento);
-  flex-shrink: 0;
 }
 
 .lista-simple--premios {
@@ -1548,9 +1623,10 @@ button:focus-visible {
 }
 
 .icono-premio {
-  font-size: 18px;
+  width: 17px;
+  height: 17px;
   color: var(--acento);
-  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .pie {

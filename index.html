@@ -5,14 +5,110 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Casimiro Ondo Obiang — FUI // Diseño Multimedia, Software &amp; 3D</title>
 <meta name="description" content="Currículum interactivo FUI HUD de Casimiro Ondo Obiang: Diseño Multimedia e Interactivo, Desarrollo de Software (Rust, Godot, Unity, Web), Animación 2D/3D, Impresión 3D, Docencia y Accesibilidad.">
-<link rel="icon" type="image/png" href="assets/avatar.png">
+<link rel="icon" type="image/svg+xml" href="assets/fui-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=block" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<!-- Sprite de iconos geométricos FUI HUD (100% vectoriales, sin dependencias externas) -->
+<svg class="fui-sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="fui-radar" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 3"/>
+      <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M12 12 L18.5 5.5 M12 1.5 V4 M12 20 V22.5 M1.5 12 H4 M20 12 H22.5" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="fui-contrast" viewBox="0 0 24 24">
+      <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M12 2 L21 7 L21 17 L12 22 Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="fui-menu" viewBox="0 0 24 24">
+      <path d="M3 6 H21 M3 12 H16 M3 18 H21" stroke="currentColor" stroke-width="1.7"/>
+      <rect x="18.5" y="10.8" width="2.5" height="2.4" fill="currentColor"/>
+    </symbol>
+    <symbol id="fui-download" viewBox="0 0 24 24">
+      <path d="M12 3 V15 M7.5 10.5 L12 15.5 L16.5 10.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M4 16 V20 H20 V16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="fui-chat" viewBox="0 0 24 24">
+      <polygon points="3,4 21,4 21,16 11,16 6,20.5 6,16 3,16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M7.5 9 H16.5 M7.5 12 H13" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="fui-code" viewBox="0 0 24 24">
+      <polyline points="8,7 3,12 8,17" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <polyline points="16,7 21,12 16,17" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <line x1="13.5" y1="5" x2="10.5" y2="19" stroke="currentColor" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="fui-profile" viewBox="0 0 24 24">
+      <polygon points="12,2 20,6.5 20,17.5 12,22 4,17.5 4,6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="12" cy="9.5" r="2.7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M7.5 17.5 L9.5 14.5 H14.5 L16.5 17.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="fui-modules" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="6.5" height="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="14.5" y="3" width="6.5" height="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="14.5" y="14.5" width="6.5" height="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="3" y="14.5" width="6.5" height="6.5" fill="currentColor"/>
+      <path d="M9.5 6.2 H14.5 M17.7 9.5 V14.5 M9.5 17.7 H14.5" stroke="currentColor" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="fui-timeline" viewBox="0 0 24 24">
+      <line x1="6" y1="3" x2="6" y2="21" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="4" y="4.5" width="4" height="4" fill="currentColor"/>
+      <rect x="4" y="10.5" width="4" height="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="4" y="16.5" width="4" height="4" fill="currentColor"/>
+      <path d="M11 6.5 H21 M11 12.5 H18 M11 18.5 H20" stroke="currentColor" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="fui-academy" viewBox="0 0 24 24">
+      <polygon points="12,3 22,8.5 12,14 2,8.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M6 11 V17 L12 20.5 L18 17 V11 M21 9.5 V16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="fui-cube" viewBox="0 0 24 24">
+      <polygon points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M3.5 7.2 L12 12 L20.5 7.2 M12 12 V21.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="fui-comms" viewBox="0 0 24 24">
+      <path d="M4 5 H20 V19 H4 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M4 8 H20 M8 12 H16 M8 15.5 H13" stroke="currentColor" stroke-width="1.4"/>
+      <rect x="16" y="14.5" width="2" height="2" fill="currentColor"/>
+    </symbol>
+    <symbol id="fui-stack" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/>
+      <path d="M9 2 V6 M15 2 V6 M9 18 V22 M15 18 V22 M2 9 H6 M2 15 H6 M18 9 H22 M18 15 H22" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="fui-award" viewBox="0 0 24 24">
+      <polygon points="12,2.5 19,6.5 19,14 12,18 5,14 5,6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <polygon points="12,6.5 15.5,10.2 12,14 8.5,10.2" fill="currentColor"/>
+      <path d="M8.5 16.5 L7 22 L12 19.8 L17 22 L15.5 16.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="fui-trophy" viewBox="0 0 24 24">
+      <path d="M7 4 H17 V10 C17 13 14.8 15 12 15 C9.2 15 7 13 7 10 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M7 6 H3.5 V9.5 L7 11 M17 6 H20.5 V9.5 L17 11 M12 15 V19.5 M8 20 H16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="fui-mail" viewBox="0 0 24 24">
+      <polygon points="3,5 21,5 21,19 3,19" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <polyline points="3.5,6 12,13 20.5,6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="fui-phone" viewBox="0 0 24 24">
+      <polygon points="6,3 10,3 11.5,7.5 8.8,9.5 14.5,15.2 16.5,12.5 21,14 21,18 18,21 14,20.5 7.5,14 3.5,7.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="fui-pin" viewBox="0 0 24 24">
+      <polygon points="12,2.5 19,9 12,21.5 5,9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="10.2" y="7.8" width="3.6" height="3.6" fill="currentColor"/>
+    </symbol>
+    <symbol id="fui-copy" viewBox="0 0 24 24">
+      <rect x="8.5" y="8.5" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M15.5 8.5 V4 H4 V15.5 H8.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="fui-check" viewBox="0 0 24 24">
+      <polyline points="4,12.5 9.5,18 20,6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+  </defs>
+</svg>
 
 <a class="salta-contenido" href="#contenido">Saltar al contenido</a>
 
@@ -70,17 +166,32 @@
     <a href="#habilidades">06.STACK</a>
   </nav>
   <div class="cabecera__acciones">
-    <button id="botonFx" class="boton-contraste boton-fx" type="button" aria-pressed="true" title="Activar o pausar animaciones FUI">
-      <span class="material-symbols-outlined" aria-hidden="true">radar</span>
+    <button id="botonMenu" class="boton-contraste boton-menu" type="button" aria-expanded="false" aria-controls="menuMovil" title="Abrir menú de navegación">
+      <svg class="fui-icon" aria-hidden="true"><use href="#fui-menu"/></svg>
+      <span>MENÚ</span>
+    </button>
+    <button id="botonFx" class="boton-contraste boton-fx" type="button" aria-pressed="true" title="Activar o pausar animaciones FUI (Tecla F)">
+      <svg class="fui-icon" aria-hidden="true"><use href="#fui-radar"/></svg>
       <span id="textoFx">FX: ON</span>
     </button>
     <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false" title="Alternar entre HUD Negro y HUD Blanco (Tecla M)">
-      <span class="material-symbols-outlined" aria-hidden="true">contrast</span>
+      <svg class="fui-icon" aria-hidden="true"><use href="#fui-contrast"/></svg>
       <span id="textoContraste">MODO CLARO</span>
     </button>
   </div>
   <div id="hudProgreso" class="hud-progreso" aria-hidden="true"></div>
 </header>
+
+<!-- Menú desplegable FUI para móvil / pantallas estrechas -->
+<nav id="menuMovil" class="menu-movil hud-panel" aria-label="Navegación móvil" hidden>
+  <a href="#sobre-mi">01 // PERFIL</a>
+  <a href="#proyectos">02 // PROYECTOS</a>
+  <a href="#experiencia">03 // EXPERIENCIA</a>
+  <a href="#formacion">04 // FORMACIÓN</a>
+  <a href="#trayectoria">05 // 3D &amp; EXTRA</a>
+  <a href="#habilidades">06 // STACK TÉCNICO</a>
+  <a href="#contacto">07 // CONTACTO</a>
+</nav>
 
 <main id="contenido">
 
@@ -146,15 +257,15 @@
 
         <div class="hero__acciones">
           <a class="boton boton--relleno" href="assets/CV-Casimiro-Ondo-Obiang.pdf" download>
-            <span class="material-symbols-outlined" aria-hidden="true">download</span>
+            <svg class="fui-icon" aria-hidden="true"><use href="#fui-download"/></svg>
             DESCARGAR CV PDF
           </a>
           <a class="boton boton--borde" href="https://wa.me/34611157517" target="_blank" rel="noopener">
-            <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+            <svg class="fui-icon" aria-hidden="true"><use href="#fui-chat"/></svg>
             WHATSAPP
           </a>
           <a class="boton boton--borde" href="https://github.com/malabo1990" target="_blank" rel="noopener">
-            <span class="material-symbols-outlined" aria-hidden="true">code</span>
+            <svg class="fui-icon" aria-hidden="true"><use href="#fui-code"/></svg>
             GITHUB
           </a>
         </div>
@@ -186,7 +297,7 @@
       <section id="sobre-mi" class="seccion hud-panel" data-hud-track>
         <div class="seccion__meta" aria-hidden="true">SEC-01 // PERFIL &amp; CAPACIDADES</div>
         <h2 class="seccion__titulo">
-          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">person</span>
+          <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-profile"/></svg>
           Perfil Profesional
         </h2>
         <p class="parrafo-destacado">
@@ -202,22 +313,22 @@
         </p>
 
         <div class="grid-areas">
-          <button class="bloque-area" type="button" data-filter-trigger="diseno">
+          <button class="bloque-area" type="button" data-filter-trigger="diseno" aria-pressed="false">
             <span class="bloque-area__idx">01 // PULSAR PARA FILTRAR</span>
             <h3>Diseño &amp; Editorial</h3>
             <p>Identidad visual, branding, maquetación editorial, ilustración, fotografía y comunicación inclusiva.</p>
           </button>
-          <button class="bloque-area" type="button" data-filter-trigger="software">
+          <button class="bloque-area" type="button" data-filter-trigger="software" aria-pressed="false">
             <span class="bloque-area__idx">02 // PULSAR PARA FILTRAR</span>
             <h3>Software &amp; Videojuegos</h3>
             <p>Desarrollo de apps creativas en Rust, editores interactivos, Godot Engine, Unity 3D, C# y web HTML5/CSS/JS.</p>
           </button>
-          <button class="bloque-area" type="button" data-filter-trigger="3d">
+          <button class="bloque-area" type="button" data-filter-trigger="3d" aria-pressed="false">
             <span class="bloque-area__idx">03 // PULSAR PARA FILTRAR</span>
             <h3>3D, Vídeo &amp; Fabricación</h3>
             <p>Modelado y cortometrajes 3D, animación 2D (Moho Pro, Rive), edición audiovisual e impresión 3D.</p>
           </button>
-          <button class="bloque-area" type="button" data-filter-trigger="docencia">
+          <button class="bloque-area" type="button" data-filter-trigger="docencia" aria-pressed="false">
             <span class="bloque-area__idx">04 // PULSAR PARA FILTRAR</span>
             <h3>Accesibilidad &amp; Docencia</h3>
             <p>Diseño para todos, lengua de signos (LSE/LSGE), Braille, formación técnica y ponencias universitarias.</p>
@@ -225,11 +336,12 @@
         </div>
       </section>
 
-      <section id="proyectos" class="seccion hud-panel" data-hud-track>
+      <section id="proyectos" class="seccion hud-panel" data-hud-track data-filter-section>
         <div class="seccion__meta" aria-hidden="true">SEC-02 // I+D · SOFTWARE PROPIO</div>
         <h2 class="seccion__titulo">
-          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">hub</span>
-          Proyectos Personales y Software
+          <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-modules"/></svg>
+          <span>Proyectos Personales y Software</span>
+          <span class="seccion__contador" data-sec-count></span>
         </h2>
         <div class="tarjetas-proyecto">
           <article class="tarjeta-proyecto" data-areas="software diseno">
@@ -302,11 +414,12 @@
         </div>
       </section>
 
-      <section id="experiencia" class="seccion hud-panel" data-hud-track>
+      <section id="experiencia" class="seccion hud-panel" data-hud-track data-filter-section>
         <div class="seccion__meta" aria-hidden="true">SEC-03 // HISTORIAL CRONOLÓGICO</div>
         <h2 class="seccion__titulo">
-          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">work</span>
-          Experiencia Profesional Completa
+          <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-timeline"/></svg>
+          <span>Experiencia Profesional Completa</span>
+          <span class="seccion__contador" data-sec-count></span>
         </h2>
         <ol class="linea-tiempo">
           <li data-areas="diseno">
@@ -393,11 +506,12 @@
         </ol>
       </section>
 
-      <section id="formacion" class="seccion hud-panel" data-hud-track>
+      <section id="formacion" class="seccion hud-panel" data-hud-track data-filter-section>
         <div class="seccion__meta" aria-hidden="true">SEC-04 // EDUCACIÓN &amp; ESPECIALIZACIÓN</div>
         <h2 class="seccion__titulo">
-          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">school</span>
-          Formación Académica y Complementaria
+          <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-academy"/></svg>
+          <span>Formación Académica y Complementaria</span>
+          <span class="seccion__contador" data-sec-count></span>
         </h2>
 
         <div class="subbloques-formacion">
@@ -435,11 +549,12 @@
         </div>
       </section>
 
-      <section id="trayectoria" class="seccion hud-panel" data-hud-track>
+      <section id="trayectoria" class="seccion hud-panel" data-hud-track data-filter-section>
         <div class="seccion__meta" aria-hidden="true">SEC-05 // HARDWARE · ACTIVISMO · DEPORTE</div>
         <h2 class="seccion__titulo">
-          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">deployed_code</span>
-          Impresión 3D, Ponencias y Trayectoria Deportiva
+          <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-cube"/></svg>
+          <span>Impresión 3D, Ponencias y Trayectoria Deportiva</span>
+          <span class="seccion__contador" data-sec-count></span>
         </h2>
 
         <div class="tarjetas-proyecto">
@@ -488,37 +603,37 @@
       <section id="contacto" class="tarjeta-lateral hud-panel" data-hud-track>
         <div class="seccion__meta seccion__meta--chico" aria-hidden="true">LINK // CONTACTO</div>
         <h2 class="seccion__titulo seccion__titulo--chico">
-          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">contact_page</span>
+          <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-comms"/></svg>
           Contacto
         </h2>
         <ul class="lista-contacto">
           <li>
-            <span class="material-symbols-outlined icono-contacto" aria-hidden="true">mail</span>
+            <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-mail"/></svg>
             <a href="mailto:malabo1990@gmail.com">malabo1990@gmail.com</a>
             <button class="btn-copiar" type="button" data-copy="malabo1990@gmail.com" title="Copiar email" aria-label="Copiar email">
-              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              <svg class="fui-icon" aria-hidden="true"><use href="#fui-copy"/></svg>
             </button>
           </li>
           <li>
-            <span class="material-symbols-outlined icono-contacto" aria-hidden="true">call</span>
+            <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-phone"/></svg>
             <a href="https://wa.me/34611157517" target="_blank" rel="noopener">+34 611 157 517 (España · SMS / WhatsApp)</a>
             <button class="btn-copiar" type="button" data-copy="+34 611 157 517" title="Copiar teléfono España" aria-label="Copiar teléfono España">
-              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              <svg class="fui-icon" aria-hidden="true"><use href="#fui-copy"/></svg>
             </button>
           </li>
           <li>
-            <span class="material-symbols-outlined icono-contacto" aria-hidden="true">chat</span>
+            <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-chat"/></svg>
             <a href="https://wa.me/240555776248" target="_blank" rel="noopener">+240 555 776 248 (WhatsApp)</a>
             <button class="btn-copiar" type="button" data-copy="+240 555 776 248" title="Copiar teléfono Guinea Ecuatorial" aria-label="Copiar teléfono Guinea Ecuatorial">
-              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              <svg class="fui-icon" aria-hidden="true"><use href="#fui-copy"/></svg>
             </button>
           </li>
           <li>
-            <span class="material-symbols-outlined icono-contacto" aria-hidden="true">terminal</span>
+            <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-code"/></svg>
             <a href="https://github.com/malabo1990" target="_blank" rel="noopener">github.com/malabo1990</a>
           </li>
           <li>
-            <span class="material-symbols-outlined icono-contacto" aria-hidden="true">location_on</span>
+            <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-pin"/></svg>
             <span>Sagunto, España</span>
           </li>
         </ul>
@@ -527,20 +642,20 @@
       <section id="habilidades" class="tarjeta-lateral hud-panel" data-hud-track>
         <div class="seccion__meta seccion__meta--chico" aria-hidden="true">SYS // STACK INTERACTIVO</div>
         <h2 class="seccion__titulo seccion__titulo--chico">
-          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">construction</span>
+          <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-stack"/></svg>
           Stack Técnico
         </h2>
 
         <div id="stackInspector" class="stack-inspector" aria-live="polite">
-          <span class="stack-inspector__label">INSPECTOR // SELECCIONA UN MÓDULO</span>
+          <span class="stack-inspector__label">INSPECTOR // MÓDULO ACTIVO</span>
           <p id="stackInspectorTexto" class="stack-inspector__texto">
-            Pulsa cualquier herramienta abajo para inspeccionar su aplicación real en proyectos.
+            RUST // Ecosistema desktop CraftApps, GDExtension en Vectopen e integraciones MCP/IA.
           </p>
         </div>
 
         <h3 class="subtitulo">Desarrollo &amp; Motores</h3>
         <ul class="lista-chips">
-          <li><button type="button" class="chip-btn" data-areas="software" data-info="RUST // Ecosistema desktop CraftApps, GDExtension en Vectopen e integraciones MCP/IA.">Rust</button></li>
+          <li><button type="button" class="chip-btn activo" data-areas="software" data-info="RUST // Ecosistema desktop CraftApps, GDExtension en Vectopen e integraciones MCP/IA.">Rust</button></li>
           <li><button type="button" class="chip-btn" data-areas="software" data-info="GODOT ENGINE // Editor vectorial Vectopen con renderizado 2D, UI adaptable y herramientas propias.">Godot Engine</button></li>
           <li><button type="button" class="chip-btn" data-areas="software 3d" data-info="UNITY 3D // Entornos interactivos y desarrollo de videojuegos en C#.">Unity 3D</button></li>
           <li><button type="button" class="chip-btn" data-areas="software" data-info="C# // Programación orientada a objetos para videojuegos, aplicaciones y tooling.">C#</button></li>
@@ -595,28 +710,28 @@
       <section id="premios" class="tarjeta-lateral hud-panel" data-hud-track>
         <div class="seccion__meta seccion__meta--chico" aria-hidden="true">LOG // RECONOCIMIENTOS</div>
         <h2 class="seccion__titulo seccion__titulo--chico">
-          <span class="material-symbols-outlined icono-titulo" aria-hidden="true">workspace_premium</span>
+          <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-award"/></svg>
           Premios
         </h2>
         <ul class="lista-simple lista-simple--premios">
           <li>
-            <span class="material-symbols-outlined icono-premio" aria-hidden="true">workspace_premium</span>
+            <svg class="fui-icon icono-premio" aria-hidden="true"><use href="#fui-award"/></svg>
             <span>Diseño de Logotipo — <em>FASOCIDE, 2016</em></span>
           </li>
           <li>
-            <span class="material-symbols-outlined icono-premio" aria-hidden="true">workspace_premium</span>
+            <svg class="fui-icon icono-premio" aria-hidden="true"><use href="#fui-award"/></svg>
             <span>Logotipo Comisión Juventud — <em>Euskal Gorrak, 2014</em></span>
           </li>
           <li>
-            <span class="material-symbols-outlined icono-premio" aria-hidden="true">workspace_premium</span>
+            <svg class="fui-icon icono-premio" aria-hidden="true"><use href="#fui-award"/></svg>
             <span>Pañuelo Semana Grande — <em>Ayto. San Sebastián, 2013</em></span>
           </li>
           <li>
-            <span class="material-symbols-outlined icono-premio" aria-hidden="true">workspace_premium</span>
+            <svg class="fui-icon icono-premio" aria-hidden="true"><use href="#fui-award"/></svg>
             <span>4º Premio Cartel «Travesía» — <em>FP Don Bosco, 2013</em></span>
           </li>
           <li>
-            <span class="material-symbols-outlined icono-premio" aria-hidden="true">emoji_events</span>
+            <svg class="fui-icon icono-premio" aria-hidden="true"><use href="#fui-trophy"/></svg>
             <span>Mejor Deportista de Gipuzkoa — <em>Diputación Foral, 2009</em></span>
           </li>
         </ul>

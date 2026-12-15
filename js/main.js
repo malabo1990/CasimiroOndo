@@ -4,6 +4,8 @@ const botonContraste = document.getElementById("botonContraste");
 const textoContraste = document.getElementById("textoContraste");
 const botonFx = document.getElementById("botonFx");
 const textoFx = document.getElementById("textoFx");
+const botonMenu = document.getElementById("botonMenu");
+const menuMovil = document.getElementById("menuMovil");
 const raiz = document.documentElement;
 const CLAVE_TEMA = "contraste-preferido";
 const CLAVE_FX = "fui-fx-activo";
@@ -29,15 +31,23 @@ function dispararBarrido() {
   scanOverlay.classList.add("activo");
 }
 
-function textoDecode(el, target, duracionPasos = 16) {
+function resaltarPanel(el) {
   if (!el) return;
+  el.classList.remove("panel-ping");
+  void el.offsetWidth;
+  el.classList.add("panel-ping");
+  setTimeout(() => el.classList.remove("panel-ping"), 950);
+}
+
+function textoDecode(el, target, duracionPasos = 14) {
+  if (!el) return;
+  clearInterval(el._decodeTimer);
   if (!fxActivo) {
     el.textContent = target;
     return;
   }
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-_";
   let step = 0;
-  clearInterval(el._decodeTimer);
   el._decodeTimer = setInterval(() => {
     step++;
     const locked = Math.floor((target.length * step) / duracionPasos);
@@ -54,7 +64,25 @@ function textoDecode(el, target, duracionPasos = 16) {
       clearInterval(el._decodeTimer);
       el.textContent = target;
     }
-  }, 24);
+  }, 22);
+}
+
+/* Menú móvil FUI */
+function cerrarMenuMovil() {
+  if (!menuMovil || !botonMenu) return;
+  menuMovil.hidden = true;
+  botonMenu.setAttribute("aria-expanded", "false");
+}
+
+if (botonMenu && menuMovil) {
+  botonMenu.addEventListener("click", () => {
+    const abierto = !menuMovil.hidden;
+    menuMovil.hidden = abierto;
+    botonMenu.setAttribute("aria-expanded", String(!abierto));
+  });
+  menuMovil.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("click", cerrarMenuMovil);
+  });
 }
 
 /* Modo HUD Oscuro / Claro */
@@ -107,7 +135,7 @@ if (botonFx) {
   });
 }
 
-/* Secuencia rápida de arranque FUI (1.05s, saltable al clic o Esc) */
+/* Secuencia rápida de arranque FUI (1s, saltable al clic o Esc) */
 const hudBoot = document.getElementById("hudBoot");
 const hudBootLog = document.getElementById("hudBootLog");
 const hudBootFill = document.getElementById("hudBootFill");
@@ -151,9 +179,9 @@ if (hudBoot && fxActivo) {
     setTimeout(() => {
       if (hudBootFill) hudBootFill.style.width = `${pct}%`;
       if (hudBootLog) hudBootLog.textContent = msg;
-    }, i * 210);
+    }, i * 200);
   });
-  setTimeout(cerrarBoot, 1020);
+  setTimeout(cerrarBoot, 960);
   hudBoot.addEventListener("click", cerrarBoot);
 } else {
   if (hudBoot) hudBoot.style.display = "none";
@@ -192,13 +220,17 @@ if (canvas && canvas.getContext) {
       y: Math.random() * h,
       vx: (Math.random() - 0.5) * 0.35,
       vy: (Math.random() - 0.5) * 0.35,
-      kind: i % 3, // 0: cruz +, 1: rombo, 2: punto
+      kind: i % 3,
     });
   }
 
+  const hudCursorCoord = document.getElementById("hudCursorCoord");
   window.addEventListener("pointermove", (ev) => {
     ptrX = ev.clientX;
     ptrY = ev.clientY;
+    if (hudCursorCoord) {
+      hudCursorCoord.textContent = `PTR // ${String(Math.round(ptrX)).padStart(3, "0")}:${String(Math.round(ptrY)).padStart(3, "0")}`;
+    }
   }, { passive: true });
 
   function drawHudCanvas() {
@@ -212,7 +244,6 @@ if (canvas && canvas.getContext) {
       scrollVel *= 0.85;
       lastScroll = curScroll;
 
-      // Radar sutil en la esquina superior izquierda
       const rx = w * 0.14;
       const ry = h * 0.28;
       const rr = Math.min(w, h) * 0.24;
@@ -234,7 +265,6 @@ if (canvas && canvas.getContext) {
       ctx.lineTo(rx + Math.cos(radarAngle) * rr, ry + Math.sin(radarAngle) * rr);
       ctx.stroke();
 
-      // Nodos vectoriales y líneas tácticas
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         n.x += n.vx;
@@ -244,12 +274,9 @@ if (canvas && canvas.getContext) {
         if (n.y < -20) n.y = h + 20;
         if (n.y > h + 20) n.y = -20;
 
-        // Conexiones entre nodos cercanos
         for (let j = i + 1; j < nodes.length; j++) {
           const m = nodes[j];
-          const dx = n.x - m.x;
-          const dy = n.y - m.y;
-          const dist = Math.hypot(dx, dy);
+          const dist = Math.hypot(n.x - m.x, n.y - m.y);
           if (dist < 145) {
             const alpha = (1 - dist / 145) * 0.1;
             ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
@@ -260,7 +287,6 @@ if (canvas && canvas.getContext) {
           }
         }
 
-        // Líneas hacia el puntero (lock táctico)
         const pd = Math.hypot(n.x - ptrX, n.y - ptrY);
         if (pd < 190) {
           const alpha = (1 - pd / 190) * 0.24;
@@ -271,7 +297,6 @@ if (canvas && canvas.getContext) {
           ctx.stroke();
         }
 
-        // Símbolo técnico en el nodo
         ctx.strokeStyle = `rgba(${rgb}, 0.28)`;
         ctx.fillStyle = `rgba(${rgb}, 0.28)`;
         if (n.kind === 0) {
@@ -297,7 +322,7 @@ if (canvas && canvas.getContext) {
   requestAnimationFrame(drawHudCanvas);
 }
 
-/* Mira flotante HUD siguiendo el puntero con suavizado */
+/* Mira flotante HUD siguiendo el puntero */
 const hudReticle = document.getElementById("hudReticle");
 if (hudReticle && window.matchMedia("(hover: hover)").matches) {
   let tx = -100, ty = -100, cx = -100, cy = -100;
@@ -331,13 +356,15 @@ if (hudReticle && window.matchMedia("(hover: hover)").matches) {
   requestAnimationFrame(animReticle);
 }
 
-/* Telemetría: reloj + progreso de scroll + regla lateral */
+/* Telemetría: reloj + progreso de scroll + regla lateral + nav scroll-spy fiable */
 const hudClock = document.getElementById("hudClock");
 const hudScrollPct = document.getElementById("hudScrollPct");
 const hudProgreso = document.getElementById("hudProgreso");
 const hudRailThumb = document.getElementById("hudRailThumb");
 const hudRailVal = document.getElementById("hudRailVal");
 const cabecera = document.querySelector(".cabecera");
+const enlacesNav = [...document.querySelectorAll(".cabecera__nav a")];
+const secciones = document.querySelectorAll(".seccion, .tarjeta-lateral");
 
 function actualizarReloj() {
   if (!hudClock) return;
@@ -350,6 +377,49 @@ function actualizarReloj() {
 actualizarReloj();
 setInterval(actualizarReloj, 1000);
 
+function revelarVisibles() {
+  const vh = window.innerHeight || 900;
+  const alFinal = window.scrollY + vh >= document.documentElement.scrollHeight - 40;
+  secciones.forEach((sec) => {
+    if (sec.classList.contains("visible")) return;
+    const r = sec.getBoundingClientRect();
+    if (alFinal || r.top < vh + 160) {
+      sec.classList.add("visible");
+    }
+  });
+}
+
+if ("IntersectionObserver" in window) {
+  const obsVis = new IntersectionObserver(
+    (entradas) => {
+      entradas.forEach((ent) => {
+        if (ent.isIntersecting) {
+          ent.target.classList.add("visible");
+          obsVis.unobserve(ent.target);
+        }
+      });
+    },
+    { threshold: 0, rootMargin: "120px 0px 120px 0px" }
+  );
+  secciones.forEach((sec) => obsVis.observe(sec));
+}
+
+function actualizarNavActivo() {
+  const scrollPos = window.scrollY + 180;
+  let actualId = "sobre-mi";
+  const candidatas = ["sobre-mi", "proyectos", "experiencia", "formacion", "trayectoria"];
+  for (const id of candidatas) {
+    const el = document.getElementById(id);
+    if (!el || el.hidden) continue;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    if (top <= scrollPos) actualId = id;
+  }
+  enlacesNav.forEach((a) => {
+    const hrefId = (a.getAttribute("href") || "").replace("#", "");
+    a.classList.toggle("activo", hrefId === actualId);
+  });
+}
+
 function actualizarScroll() {
   const scrollY = window.scrollY;
   cabecera.classList.toggle("cabecera--comprimida", scrollY > 40);
@@ -359,22 +429,31 @@ function actualizarScroll() {
   if (hudScrollPct) hudScrollPct.textContent = `SCAN ${String(pct).padStart(2, "0")}%`;
   if (hudRailThumb) hudRailThumb.style.top = `${Math.min(92, pct * 0.92)}%`;
   if (hudRailVal) hudRailVal.textContent = String(pct).padStart(3, "0");
+  revelarVisibles();
+  actualizarNavActivo();
 }
 actualizarScroll();
 window.addEventListener("scroll", actualizarScroll, { passive: true });
+window.addEventListener("resize", revelarVisibles, { passive: true });
 
-/* Spotlight y coordenadas del puntero sobre paneles HUD */
-const hudCursorCoord = document.getElementById("hudCursorCoord");
+/* Clic en enlaces de navegación -> resaltar panel destino con ping FUI */
+document.querySelectorAll('.cabecera__nav a, .menu-movil a').forEach((link) => {
+  link.addEventListener("click", () => {
+    const id = (link.getAttribute("href") || "").replace("#", "");
+    const target = document.getElementById(id);
+    if (target) {
+      target.classList.add("visible");
+      setTimeout(() => resaltarPanel(target), 260);
+    }
+  });
+});
+
+/* Spotlight del puntero sobre paneles HUD */
 document.querySelectorAll("[data-hud-track]").forEach((panel) => {
   panel.addEventListener("pointermove", (ev) => {
     const r = panel.getBoundingClientRect();
-    const x = Math.round(ev.clientX - r.left);
-    const y = Math.round(ev.clientY - r.top);
-    panel.style.setProperty("--mx", `${x}px`);
-    panel.style.setProperty("--my", `${y}px`);
-    if (hudCursorCoord) {
-      hudCursorCoord.textContent = `PTR // ${String(x).padStart(3, "0")}:${String(y).padStart(3, "0")}`;
-    }
+    panel.style.setProperty("--mx", `${Math.round(ev.clientX - r.left)}px`);
+    panel.style.setProperty("--my", `${Math.round(ev.clientY - r.top)}px`);
   });
   panel.addEventListener("pointerleave", () => {
     panel.style.setProperty("--mx", "-500px");
@@ -382,10 +461,11 @@ document.querySelectorAll("[data-hud-track]").forEach((panel) => {
   });
 });
 
-/* Filtro interactivo por disciplina */
+/* Filtro interactivo por disciplina (oculta tarjetas/items no coincidentes + cuenta coincidencias) */
 const botonesFiltro = document.querySelectorAll(".filtro-btn");
 const bloquesArea = document.querySelectorAll("[data-filter-trigger]");
-const itemsFiltrables = document.querySelectorAll("[data-areas]");
+const seccionesFiltrables = document.querySelectorAll("[data-filter-section]");
+const chipsFiltrables = document.querySelectorAll("#habilidades [data-areas]");
 const filtroEstado = document.getElementById("filtroEstado");
 
 const NOMBRES_FILTRO = {
@@ -403,28 +483,56 @@ function aplicarFiltro(area, notificar = true) {
     btn.setAttribute("aria-pressed", String(activo));
   });
   bloquesArea.forEach((blq) => {
-    blq.classList.toggle("activo", blq.dataset.filterTrigger === area);
+    const activo = blq.dataset.filterTrigger === area;
+    blq.classList.toggle("activo", activo);
+    blq.setAttribute("aria-pressed", String(activo));
   });
 
-  itemsFiltrables.forEach((item) => {
-    const areas = (item.getAttribute("data-areas") || "").split(/\s+/);
-    if (area === "all") {
-      item.classList.remove("filtrado-atenuado", "filtrado-destacado");
-    } else if (areas.includes(area)) {
-      item.classList.remove("filtrado-atenuado");
-      item.classList.add("filtrado-destacado");
-    } else {
-      item.classList.remove("filtrado-destacado");
-      item.classList.add("filtrado-atenuado");
+  let totalCoincidencias = 0;
+
+  // Filtrar secciones principales (oculta elementos no coincidentes para respuesta clara)
+  seccionesFiltrables.forEach((sec) => {
+    const items = sec.querySelectorAll("[data-areas]");
+    let visibles = 0;
+    items.forEach((item) => {
+      const areas = (item.getAttribute("data-areas") || "").split(/\s+/);
+      const match = area === "all" || areas.includes(area);
+      item.classList.toggle("filtrado-oculto", !match);
+      item.classList.toggle("filtrado-destacado", area !== "all" && match);
+      if (match) visibles++;
+    });
+    totalCoincidencias += visibles;
+    const badge = sec.querySelector("[data-sec-count]");
+    if (badge) {
+      badge.textContent = area === "all" ? "" : `[${visibles}/${items.length}]`;
     }
+    sec.hidden = area !== "all" && visibles === 0;
+    if (!sec.hidden) sec.classList.add("visible");
+  });
+
+  // En Stack Técnico: resaltar coincidentes y atenuar resto (para poder inspeccionar cualquiera)
+  chipsFiltrables.forEach((chip) => {
+    const areas = (chip.getAttribute("data-areas") || "").split(/\s+/);
+    const match = area === "all" || areas.includes(area);
+    chip.classList.toggle("filtrado-atenuado", !match);
+    chip.classList.toggle("filtrado-destacado", area !== "all" && match);
   });
 
   if (filtroEstado) {
-    filtroEstado.textContent = `MODO: ${NOMBRES_FILTRO[area] || area.toUpperCase()}`;
+    filtroEstado.textContent =
+      area === "all"
+        ? "MODO: VISTA COMPLETA"
+        : `MODO: ${NOMBRES_FILTRO[area] || area.toUpperCase()} · ${totalCoincidencias} ITEMS`;
   }
+
+  actualizarScroll();
   if (notificar) {
     dispararBarrido();
-    mostrarToast(`FILTRO // ${NOMBRES_FILTRO[area] || area}`);
+    mostrarToast(
+      area === "all"
+        ? "FILTRO // VISTA COMPLETA"
+        : `FILTRO // ${NOMBRES_FILTRO[area] || area} (${totalCoincidencias})`
+    );
   }
 }
 
@@ -440,12 +548,13 @@ bloquesArea.forEach((blq) => {
   });
 });
 
-/* Inspector interactivo del Stack con animación decode */
+/* Inspector interactivo del Stack (sin doble disparo click+focus) */
 const stackInspector = document.getElementById("stackInspector");
 const stackInspectorTexto = document.getElementById("stackInspectorTexto");
 const chipBtns = document.querySelectorAll(".chip-btn");
+
 chipBtns.forEach((chip) => {
-  const activar = () => {
+  chip.addEventListener("click", () => {
     chipBtns.forEach((c) => c.classList.remove("activo"));
     chip.classList.add("activo");
     const info = chip.dataset.info || chip.textContent;
@@ -454,19 +563,47 @@ chipBtns.forEach((chip) => {
       setTimeout(() => stackInspector.classList.remove("flash"), 300);
     }
     textoDecode(stackInspectorTexto, info, 12);
-  };
-  chip.addEventListener("click", activar);
-  chip.addEventListener("focus", activar);
+  });
 });
 
-/* Copiar contacto al portapapeles */
+/* Copiar contacto al portapapeles con fallback fiable + icono check */
+async function copiarTexto(val) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(val);
+      return true;
+    } catch (e) {}
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = val;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
 document.querySelectorAll(".btn-copiar").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const val = btn.dataset.copy || "";
-    try {
-      await navigator.clipboard.writeText(val);
+    const ok = await copiarTexto(val);
+    const useEl = btn.querySelector("use");
+    if (ok) {
+      btn.classList.add("copiado");
+      if (useEl) useEl.setAttribute("href", "#fui-check");
       mostrarToast(`COPIADO // ${val}`);
-    } catch (e) {
+      setTimeout(() => {
+        btn.classList.remove("copiado");
+        if (useEl) useEl.setAttribute("href", "#fui-copy");
+      }, 1500);
+    } else {
       mostrarToast(`DATO // ${val}`);
     }
   });
@@ -486,6 +623,8 @@ document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") {
     if (hudBoot && !hudBoot.classList.contains("oculto")) {
       cerrarBoot();
+    } else if (menuMovil && !menuMovil.hidden) {
+      cerrarMenuMovil();
     } else {
       aplicarFiltro("all", true);
     }
@@ -493,69 +632,14 @@ document.addEventListener("keydown", (ev) => {
   }
   if (SECCIONES_TECLA[ev.key]) {
     const target = document.querySelector(SECCIONES_TECLA[ev.key]);
-    if (target) target.scrollIntoView({ behavior: fxActivo ? "smooth" : "auto" });
+    if (target) {
+      target.classList.add("visible");
+      target.scrollIntoView({ behavior: fxActivo ? "smooth" : "auto" });
+      setTimeout(() => resaltarPanel(target), 280);
+    }
   } else if (ev.key === "m" || ev.key === "M") {
     botonContraste.click();
   } else if (ev.key === "f" || ev.key === "F") {
     if (botonFx) botonFx.click();
   }
 });
-
-/* Animación de aparición al hacer scroll */
-const secciones = document.querySelectorAll(".seccion, .tarjeta-lateral");
-const revelarSiVisible = () => {
-  const vh = window.innerHeight || 900;
-  secciones.forEach((sec) => {
-    const r = sec.getBoundingClientRect();
-    if (r.top < vh + 60) {
-      sec.classList.add("visible");
-    }
-  });
-};
-revelarSiVisible();
-
-if ("IntersectionObserver" in window) {
-  const observador = new IntersectionObserver(
-    (entradas) => {
-      entradas.forEach((entrada) => {
-        if (entrada.isIntersecting) {
-          entrada.target.classList.add("visible");
-          observador.unobserve(entrada.target);
-        }
-      });
-    },
-    { threshold: 0.02, rootMargin: "0px 0px 60px 0px" }
-  );
-  secciones.forEach((seccion) => {
-    if (!seccion.classList.contains("visible")) {
-      observador.observe(seccion);
-    }
-  });
-} else {
-  secciones.forEach((seccion) => seccion.classList.add("visible"));
-}
-
-/* Resalta el enlace de navegación de la sección visible */
-const enlacesNav = document.querySelectorAll(".cabecera__nav a");
-const mapaEnlaces = new Map();
-enlacesNav.forEach((enlace) => {
-  const id = enlace.getAttribute("href").replace("#", "");
-  mapaEnlaces.set(id, enlace);
-});
-
-if ("IntersectionObserver" in window) {
-  const observadorNav = new IntersectionObserver(
-    (entradas) => {
-      entradas.forEach((entrada) => {
-        const enlace = mapaEnlaces.get(entrada.target.id);
-        if (!enlace) return;
-        if (entrada.isIntersecting) {
-          enlacesNav.forEach((a) => a.classList.remove("activo"));
-          enlace.classList.add("activo");
-        }
-      });
-    },
-    { rootMargin: "-40% 0px -55% 0px" }
-  );
-  document.querySelectorAll("main section[id]").forEach((seccion) => observadorNav.observe(seccion));
-}
