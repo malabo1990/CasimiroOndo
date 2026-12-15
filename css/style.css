@@ -12,9 +12,10 @@
   --grid-linea: rgba(255, 255, 255, 0.045);
   --spot: rgba(255, 255, 255, 0.085);
   --glow: 0 0 28px rgba(255, 255, 255, 0.06);
-  --fuente-titulo: "Space Grotesk", "Inter", sans-serif;
-  --fuente-cuerpo: "Inter", "Segoe UI", sans-serif;
-  --fuente-mono: "JetBrains Mono", ui-monospace, monospace;
+  --fuente-display: "Orbitron", "Chakra Petch", sans-serif;
+  --fuente-titulo: "Chakra Petch", "Orbitron", sans-serif;
+  --fuente-cuerpo: "Chakra Petch", "Segoe UI", sans-serif;
+  --fuente-mono: "Share Tech Mono", "JetBrains Mono", ui-monospace, monospace;
   --cabecera-alto: 58px;
 }
 
@@ -185,10 +186,10 @@ body {
 .boot-tick { stroke: var(--acento); stroke-width: 2; }
 
 .hud-boot__title {
-  font-family: var(--fuente-mono);
+  font-family: var(--fuente-display);
   font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.22em;
+  font-size: 1rem;
+  letter-spacing: 0.24em;
 }
 
 .hud-boot__log {
@@ -461,10 +462,10 @@ button:focus-visible {
 }
 
 .cabecera__marca {
-  font-family: var(--fuente-mono);
+  font-family: var(--fuente-display);
   font-weight: 700;
   font-size: 0.84rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   white-space: nowrap;
 }
 
@@ -862,12 +863,12 @@ button:focus-visible {
 .hero__nombre {
   position: relative;
   display: inline-block;
-  font-family: var(--fuente-titulo);
-  font-weight: 700;
-  font-size: clamp(1.75rem, 4vw, 2.65rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.4rem;
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: clamp(1.55rem, 3.6vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.45rem;
   text-transform: uppercase;
 }
 
@@ -924,9 +925,10 @@ button:focus-visible {
 }
 
 .metrica__valor {
-  font-family: var(--fuente-mono);
+  font-family: var(--fuente-display);
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  letter-spacing: 0.05em;
   color: var(--acento);
 }
 
@@ -1159,18 +1161,19 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-display);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  font-size: clamp(1.08rem, 2vw, 1.28rem);
+  letter-spacing: 0.06em;
+  font-size: clamp(0.96rem, 1.75vw, 1.14rem);
   margin: 0 0 1rem;
   padding-bottom: 0.65rem;
   border-bottom: 1px solid var(--borde);
 }
 
 .seccion__titulo--chico {
-  font-size: 0.98rem;
+  font-size: 0.88rem;
+  letter-spacing: 0.07em;
   margin-bottom: 0.85rem;
   padding-bottom: 0.55rem;
 }
