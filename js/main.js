@@ -6,9 +6,19 @@ const botonFx = document.getElementById("botonFx");
 const textoFx = document.getElementById("textoFx");
 const botonMenu = document.getElementById("botonMenu");
 const menuMovil = document.getElementById("menuMovil");
+const botonA11y = document.getElementById("botonA11y");
+const panelA11y = document.getElementById("panelA11y");
+const cerrarA11y = document.getElementById("cerrarA11y");
+const botonLecturaA11y = document.getElementById("botonLecturaA11y");
+const resetA11y = document.getElementById("resetA11y");
 const raiz = document.documentElement;
+
 const CLAVE_TEMA = "contraste-preferido";
 const CLAVE_FX = "fui-fx-activo";
+const CLAVE_SCALE = "a11y-text-scale";
+const CLAVE_FONT = "a11y-font-mode";
+const CLAVE_LECTURA = "a11y-lectura-reforzada";
+
 const scanOverlay = document.querySelector(".hud-scan-overlay");
 const hudToast = document.getElementById("hudToast");
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,7 +31,7 @@ function mostrarToast(msg) {
   hudToast.textContent = msg;
   hudToast.classList.add("visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => hudToast.classList.remove("visible"), 2200);
+  toastTimer = setTimeout(() => hudToast.classList.remove("visible"), 2400);
 }
 
 function dispararBarrido() {
@@ -67,23 +77,58 @@ function textoDecode(el, target, duracionPasos = 14) {
   }, 22);
 }
 
-/* Menú móvil FUI */
-function cerrarMenuMovil() {
-  if (!menuMovil || !botonMenu) return;
+/* Menú móvil FUI con gestión de foco */
+function cerrarMenuMovil(devolverFoco = false) {
+  if (!menuMovil || !botonMenu || menuMovil.hidden) return;
   menuMovil.hidden = true;
   botonMenu.setAttribute("aria-expanded", "false");
+  if (devolverFoco) botonMenu.focus();
 }
 
 if (botonMenu && menuMovil) {
   botonMenu.addEventListener("click", () => {
     const abierto = !menuMovil.hidden;
+    if (!abierto) cerrarPanelA11y(false);
     menuMovil.hidden = abierto;
     botonMenu.setAttribute("aria-expanded", String(!abierto));
+    if (!abierto) {
+      const primer = menuMovil.querySelector("a");
+      if (primer) primer.focus();
+    }
   });
   menuMovil.querySelectorAll("a").forEach((a) => {
-    a.addEventListener("click", cerrarMenuMovil);
+    a.addEventListener("click", () => cerrarMenuMovil(false));
   });
 }
+
+/* Panel de Accesibilidad W3C (dialog accesible con gestión de foco) */
+function cerrarPanelA11y(devolverFoco = false) {
+  if (!panelA11y || !botonA11y || panelA11y.hidden) return;
+  panelA11y.hidden = true;
+  botonA11y.setAttribute("aria-expanded", "false");
+  if (devolverFoco) botonA11y.focus();
+}
+
+if (botonA11y && panelA11y) {
+  botonA11y.addEventListener("click", () => {
+    const abierto = !panelA11y.hidden;
+    if (!abierto) cerrarMenuMovil(false);
+    panelA11y.hidden = abierto;
+    botonA11y.setAttribute("aria-expanded", String(!abierto));
+    if (!abierto && cerrarA11y) cerrarA11y.focus();
+  });
+}
+if (cerrarA11y) {
+  cerrarA11y.addEventListener("click", () => cerrarPanelA11y(true));
+}
+
+document.addEventListener("click", (ev) => {
+  if (panelA11y && !panelA11y.hidden) {
+    if (!panelA11y.contains(ev.target) && ev.target !== botonA11y && !botonA11y.contains(ev.target)) {
+      cerrarPanelA11y(false);
+    }
+  }
+});
 
 /* Modo HUD Oscuro / Claro */
 function aplicarContraste(activo, conAnim = false) {
@@ -97,7 +142,7 @@ function aplicarContraste(activo, conAnim = false) {
   botonContraste.setAttribute("aria-pressed", String(activo));
   if (conAnim) {
     dispararBarrido();
-    mostrarToast(activo ? "HUD // MODO CLARO ACTIVADO" : "HUD // MODO OSCURO ACTIVADO");
+    mostrarToast(activo ? "Tema claro activado" : "Tema oscuro activado");
   }
 }
 
@@ -115,10 +160,13 @@ botonContraste.addEventListener("click", () => {
 function aplicarFx(activo, notificar = false) {
   fxActivo = activo && !prefersReduced;
   raiz.setAttribute("data-fx", fxActivo ? "on" : "off");
-  if (botonFx) botonFx.setAttribute("aria-pressed", String(fxActivo));
+  if (botonFx) {
+    botonFx.setAttribute("aria-pressed", String(fxActivo));
+    botonFx.classList.toggle("activo", fxActivo);
+  }
   if (textoFx) textoFx.textContent = fxActivo ? "FX: ON" : "FX: OFF";
   if (notificar) {
-    mostrarToast(fxActivo ? "FUI // ANIMACIONES ACTIVADAS" : "FUI // MODO ESTÁTICO");
+    mostrarToast(fxActivo ? "Animaciones FUI activadas" : "Animaciones pausadas (modo estático)");
   }
 }
 
@@ -132,6 +180,89 @@ if (botonFx) {
   botonFx.addEventListener("click", () => {
     aplicarFx(!fxActivo, true);
     try { localStorage.setItem(CLAVE_FX, fxActivo ? "1" : "0"); } catch (e) {}
+  });
+}
+
+/* Tamaño de texto (WCAG 1.4.4) */
+const btnsScale = document.querySelectorAll("[data-text-scale]");
+function aplicarEscalaTexto(escala, notificar = false) {
+  if (escala === "100") raiz.removeAttribute("data-text-scale");
+  else raiz.setAttribute("data-text-scale", escala);
+  btnsScale.forEach((b) => {
+    const on = b.dataset.textScale === escala;
+    b.classList.toggle("activo", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  if (notificar) mostrarToast(`Tamaño de texto: ${escala}%`);
+}
+try {
+  const sc = localStorage.getItem(CLAVE_SCALE);
+  if (sc === "115" || sc === "130") aplicarEscalaTexto(sc, false);
+} catch (e) {}
+btnsScale.forEach((b) => {
+  b.addEventListener("click", () => {
+    const val = b.dataset.textScale || "100";
+    aplicarEscalaTexto(val, true);
+    try { localStorage.setItem(CLAVE_SCALE, val); } catch (e) {}
+  });
+});
+
+/* Tipografía de lectura (FUI vs Lectura Fácil) */
+const btnsFont = document.querySelectorAll("[data-font-mode]");
+function aplicarModoFuente(modo, notificar = false) {
+  if (modo === "lectura") raiz.setAttribute("data-font-mode", "lectura");
+  else raiz.removeAttribute("data-font-mode");
+  btnsFont.forEach((b) => {
+    const on = b.dataset.fontMode === modo;
+    b.classList.toggle("activo", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  if (notificar) mostrarToast(modo === "lectura" ? "Tipografía de lectura fácil activada" : "Tipografía FUI activada");
+}
+try {
+  if (localStorage.getItem(CLAVE_FONT) === "lectura") aplicarModoFuente("lectura", false);
+} catch (e) {}
+btnsFont.forEach((b) => {
+  b.addEventListener("click", () => {
+    const val = b.dataset.fontMode || "fui";
+    aplicarModoFuente(val, true);
+    try { localStorage.setItem(CLAVE_FONT, val); } catch (e) {}
+  });
+});
+
+/* Espaciado y enlaces subrayados (WCAG 1.4.12) */
+function aplicarLecturaReforzada(activo, notificar = false) {
+  if (activo) raiz.setAttribute("data-lectura", "1");
+  else raiz.removeAttribute("data-lectura");
+  if (botonLecturaA11y) {
+    botonLecturaA11y.setAttribute("aria-pressed", String(activo));
+    botonLecturaA11y.classList.toggle("activo", activo);
+    botonLecturaA11y.textContent = activo ? "REFORZAR LECTURA: ON" : "REFORZAR LECTURA: OFF";
+  }
+  if (notificar) mostrarToast(activo ? "Espaciado y enlaces subrayados activados" : "Espaciado normal");
+}
+try {
+  if (localStorage.getItem(CLAVE_LECTURA) === "1") aplicarLecturaReforzada(true, false);
+} catch (e) {}
+if (botonLecturaA11y) {
+  botonLecturaA11y.addEventListener("click", () => {
+    const on = botonLecturaA11y.getAttribute("aria-pressed") !== "true";
+    aplicarLecturaReforzada(on, true);
+    try { localStorage.setItem(CLAVE_LECTURA, on ? "1" : "0"); } catch (e) {}
+  });
+}
+
+if (resetA11y) {
+  resetA11y.addEventListener("click", () => {
+    aplicarContraste(false, false);
+    aplicarFx(!prefersReduced, false);
+    aplicarEscalaTexto("100", false);
+    aplicarModoFuente("fui", false);
+    aplicarLecturaReforzada(false, false);
+    try {
+      [CLAVE_TEMA, CLAVE_FX, CLAVE_SCALE, CLAVE_FONT, CLAVE_LECTURA].forEach((k) => localStorage.removeItem(k));
+    } catch (e) {}
+    mostrarToast("Accesibilidad restablecida");
   });
 }
 
@@ -171,8 +302,8 @@ function iniciarContadoresHero() {
 if (hudBoot && fxActivo) {
   const fases = [
     [25, "INIT // CASIMIRO.ONDO.SYS"],
-    [55, "LOAD // MULTIMEDIA · RUST · 3D"],
-    [85, "VERIFY // ACCESSIBILITY MATRIX OK"],
+    [55, "LOAD // MULTIMEDIA · WEB · 3D"],
+    [85, "VERIFY // W3C WCAG 2.1 AAA OK"],
     [100, "READY // SYSTEM ONLINE"],
   ];
   fases.forEach(([pct, msg], i) => {
@@ -276,7 +407,9 @@ if (canvas && canvas.getContext) {
 
         for (let j = i + 1; j < nodes.length; j++) {
           const m = nodes[j];
-          const dist = Math.hypot(n.x - m.x, n.y - m.y);
+          const dx = n.x - m.x;
+          const dy = n.y - m.y;
+          const dist = Math.hypot(dx, dy);
           if (dist < 145) {
             const alpha = (1 - dist / 145) * 0.1;
             ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
@@ -356,7 +489,7 @@ if (hudReticle && window.matchMedia("(hover: hover)").matches) {
   requestAnimationFrame(animReticle);
 }
 
-/* Telemetría: reloj + progreso de scroll + regla lateral + nav scroll-spy fiable */
+/* Telemetría: reloj + progreso de scroll + regla lateral + nav aria-current */
 const hudClock = document.getElementById("hudClock");
 const hudScrollPct = document.getElementById("hudScrollPct");
 const hudProgreso = document.getElementById("hudProgreso");
@@ -416,7 +549,10 @@ function actualizarNavActivo() {
   }
   enlacesNav.forEach((a) => {
     const hrefId = (a.getAttribute("href") || "").replace("#", "");
-    a.classList.toggle("activo", hrefId === actualId);
+    const activo = hrefId === actualId;
+    a.classList.toggle("activo", activo);
+    if (activo) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
   });
 }
 
@@ -436,8 +572,8 @@ actualizarScroll();
 window.addEventListener("scroll", actualizarScroll, { passive: true });
 window.addEventListener("resize", revelarVisibles, { passive: true });
 
-/* Clic en enlaces de navegación -> resaltar panel destino con ping FUI */
-document.querySelectorAll('.cabecera__nav a, .menu-movil a').forEach((link) => {
+/* Clic en enlaces de navegación -> resaltar panel destino */
+document.querySelectorAll(".cabecera__nav a, .menu-movil a").forEach((link) => {
   link.addEventListener("click", () => {
     const id = (link.getAttribute("href") || "").replace("#", "");
     const target = document.getElementById(id);
@@ -461,12 +597,15 @@ document.querySelectorAll("[data-hud-track]").forEach((panel) => {
   });
 });
 
-/* Filtro interactivo por disciplina (oculta tarjetas/items no coincidentes + cuenta coincidencias) */
+/* Filtro interactivo por disciplina + salto suave a sección */
 const botonesFiltro = document.querySelectorAll(".filtro-btn");
 const bloquesArea = document.querySelectorAll("[data-filter-trigger]");
 const seccionesFiltrables = document.querySelectorAll("[data-filter-section]");
 const chipsFiltrables = document.querySelectorAll("#habilidades [data-areas]");
 const filtroEstado = document.getElementById("filtroEstado");
+const hudFiltroBar = document.getElementById("hudFiltroBar");
+const hudFiltroBarTexto = document.getElementById("hudFiltroBarTexto");
+const hudFiltroReset = document.getElementById("hudFiltroReset");
 
 const NOMBRES_FILTRO = {
   all: "VISTA COMPLETA",
@@ -483,10 +622,6 @@ const DESTINO_FILTRO = {
   docencia: "trayectoria",
 };
 
-const hudFiltroBar = document.getElementById("hudFiltroBar");
-const hudFiltroBarTexto = document.getElementById("hudFiltroBarTexto");
-const hudFiltroReset = document.getElementById("hudFiltroReset");
-
 function aplicarFiltro(area, notificar = true, saltar = false) {
   botonesFiltro.forEach((btn) => {
     const activo = btn.dataset.filter === area;
@@ -502,7 +637,6 @@ function aplicarFiltro(area, notificar = true, saltar = false) {
   let totalCoincidencias = 0;
   let primeraSeccionVisible = null;
 
-  // Filtrar secciones principales (oculta elementos no coincidentes para respuesta clara)
   seccionesFiltrables.forEach((sec) => {
     const items = sec.querySelectorAll("[data-areas]");
     let visibles = 0;
@@ -525,7 +659,6 @@ function aplicarFiltro(area, notificar = true, saltar = false) {
     }
   });
 
-  // En Stack Técnico: resaltar coincidentes y atenuar resto
   chipsFiltrables.forEach((chip) => {
     const areas = (chip.getAttribute("data-areas") || "").split(/\s+/);
     const match = area === "all" || areas.includes(area);
@@ -565,8 +698,8 @@ function aplicarFiltro(area, notificar = true, saltar = false) {
     dispararBarrido();
     mostrarToast(
       area === "all"
-        ? "FILTRO // VISTA COMPLETA"
-        : `FILTRO // ${NOMBRES_FILTRO[area] || area} (${totalCoincidencias})`
+        ? "Filtro restablecido: vista completa"
+        : `Filtro activo: ${NOMBRES_FILTRO[area] || area} (${totalCoincidencias} resultados)`
     );
   }
 }
@@ -594,25 +727,33 @@ if (hudFiltroReset) {
   });
 }
 
-/* Inspector interactivo del Stack (sin doble disparo click+focus) */
+/* Inspector interactivo del Stack (con región sr-only limpia sin caracteres aleatorios) */
 const stackInspector = document.getElementById("stackInspector");
 const stackInspectorTexto = document.getElementById("stackInspectorTexto");
+const stackInspectorSr = document.getElementById("stackInspectorSr");
 const chipBtns = document.querySelectorAll(".chip-btn");
 
 chipBtns.forEach((chip) => {
   chip.addEventListener("click", () => {
-    chipBtns.forEach((c) => c.classList.remove("activo"));
+    chipBtns.forEach((c) => {
+      c.classList.remove("activo");
+      c.setAttribute("aria-pressed", "false");
+    });
     chip.classList.add("activo");
+    chip.setAttribute("aria-pressed", "true");
     const info = chip.dataset.info || chip.textContent;
     if (stackInspector) {
       stackInspector.classList.add("flash");
       setTimeout(() => stackInspector.classList.remove("flash"), 300);
     }
+    if (stackInspectorSr) {
+      stackInspectorSr.textContent = info.replace(/\s*\/\/\s*/, ": ");
+    }
     textoDecode(stackInspectorTexto, info, 12);
   });
 });
 
-/* Copiar contacto al portapapeles con fallback fiable + icono check */
+/* Copiar contacto al portapapeles con fallback fiable */
 async function copiarTexto(val) {
   if (navigator.clipboard && window.isSecureContext) {
     try {
@@ -644,18 +785,18 @@ document.querySelectorAll(".btn-copiar").forEach((btn) => {
     if (ok) {
       btn.classList.add("copiado");
       if (useEl) useEl.setAttribute("href", "#fui-check");
-      mostrarToast(`COPIADO // ${val}`);
+      mostrarToast(`Copiado al portapapeles: ${val}`);
       setTimeout(() => {
         btn.classList.remove("copiado");
         if (useEl) useEl.setAttribute("href", "#fui-copy");
       }, 1500);
     } else {
-      mostrarToast(`DATO // ${val}`);
+      mostrarToast(`Dato de contacto: ${val}`);
     }
   });
 });
 
-/* Atajos de teclado FUI: 1-6 secciones, M modo, F fx, Escape cerrar/reset */
+/* Atajos WCAG 2.1.4 (con modificador Alt para no interferir con lectores de pantalla) */
 const SECCIONES_TECLA = {
   "1": "#sobre-mi",
   "2": "#proyectos",
@@ -665,18 +806,21 @@ const SECCIONES_TECLA = {
   "6": "#habilidades",
 };
 document.addEventListener("keydown", (ev) => {
-  if (ev.target && ["INPUT", "TEXTAREA"].includes(ev.target.tagName)) return;
   if (ev.key === "Escape") {
     if (hudBoot && !hudBoot.classList.contains("oculto")) {
       cerrarBoot();
+    } else if (panelA11y && !panelA11y.hidden) {
+      cerrarPanelA11y(true);
     } else if (menuMovil && !menuMovil.hidden) {
-      cerrarMenuMovil();
+      cerrarMenuMovil(true);
     } else {
-      aplicarFiltro("all", true);
+      aplicarFiltro("all", true, false);
     }
     return;
   }
+  if (!ev.altKey || ev.ctrlKey || ev.metaKey) return;
   if (SECCIONES_TECLA[ev.key]) {
+    ev.preventDefault();
     const target = document.querySelector(SECCIONES_TECLA[ev.key]);
     if (target) {
       target.classList.add("visible");
@@ -684,8 +828,10 @@ document.addEventListener("keydown", (ev) => {
       setTimeout(() => resaltarPanel(target), 280);
     }
   } else if (ev.key === "m" || ev.key === "M") {
+    ev.preventDefault();
     botonContraste.click();
   } else if (ev.key === "f" || ev.key === "F") {
+    ev.preventDefault();
     if (botonFx) botonFx.click();
   }
 });

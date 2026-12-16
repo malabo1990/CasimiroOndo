@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Casimiro Ondo Obiang — FUI // Diseño Multimedia, Software &amp; 3D</title>
-<meta name="description" content="Currículum interactivo FUI HUD de Casimiro Ondo Obiang: Diseño Multimedia e Interactivo, Desarrollo de Software (Rust, Godot, Unity, Web), Animación 2D/3D, Impresión 3D, Docencia y Accesibilidad.">
+<title>Casimiro Ondo Obiang — Currículum Accesible FUI // Diseño Multimedia, Web, Software y 3D</title>
+<meta name="description" content="Currículum accesible (W3C WCAG / WAI-ARIA) de Casimiro Ondo Obiang: Diseño Multimedia e Interactivo, Desarrollo Web y Software (HTML5, Rust, Godot, Unity), Animación 2D/3D, Impresión 3D, ONG LSGE y Accesibilidad.">
 <link rel="icon" type="image/svg+xml" href="assets/fui-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,9 +13,14 @@
 </head>
 <body>
 
-<!-- Sprite de iconos geométricos FUI HUD (100% vectoriales, sin dependencias externas) -->
+<!-- Sprite de iconos geométricos FUI HUD (100% vectoriales) -->
 <svg class="fui-sprite" aria-hidden="true" focusable="false">
   <defs>
+    <symbol id="fui-a11y" viewBox="0 0 24 24">
+      <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="12" cy="7.5" r="1.8" fill="currentColor"/>
+      <path d="M7.5 11 H16.5 M12 11 V15.5 M9.5 18.5 L12 15 L14.5 18.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </symbol>
     <symbol id="fui-radar" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 3"/>
       <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.3"/>
@@ -29,6 +34,9 @@
     <symbol id="fui-menu" viewBox="0 0 24 24">
       <path d="M3 6 H21 M3 12 H16 M3 18 H21" stroke="currentColor" stroke-width="1.7"/>
       <rect x="18.5" y="10.8" width="2.5" height="2.4" fill="currentColor"/>
+    </symbol>
+    <symbol id="fui-close" viewBox="0 0 24 24">
+      <path d="M5 5 L19 19 M19 5 L5 19" stroke="currentColor" stroke-width="1.8"/>
     </symbol>
     <symbol id="fui-download" viewBox="0 0 24 24">
       <path d="M12 3 V15 M7.5 10.5 L12 15.5 L16.5 10.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
@@ -110,9 +118,9 @@
   </defs>
 </svg>
 
-<a class="salta-contenido" href="#contenido">Saltar al contenido</a>
+<a class="salta-contenido" href="#contenido">Saltar al contenido principal</a>
 
-<!-- Fondo vectorial FUI en tiempo real + retícula -->
+<!-- Fondo vectorial FUI en tiempo real + retícula (decorativos) -->
 <canvas id="hudCanvas" class="hud-canvas" aria-hidden="true"></canvas>
 <div class="hud-grid" aria-hidden="true"></div>
 <div class="hud-scan-overlay" aria-hidden="true"></div>
@@ -120,15 +128,17 @@
   <span class="hud-reticle__ring"></span>
   <span class="hud-reticle__cross"></span>
 </div>
-<div id="hudToast" class="hud-toast" role="status" aria-live="polite"></div>
 
-<!-- Barra flotante de filtro activo (visible al saltar a una disciplina) -->
-<div id="hudFiltroBar" class="hud-filtro-bar" hidden>
+<!-- Región live limpia para lectores de pantalla y líneas Braille -->
+<div id="hudToast" class="hud-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Barra flotante de filtro activo -->
+<div id="hudFiltroBar" class="hud-filtro-bar" role="region" aria-label="Filtro de disciplina activo" hidden>
   <span id="hudFiltroBarTexto">FILTRO // ...</span>
   <button id="hudFiltroReset" class="hud-filtro-bar__btn" type="button">VER TODOS [ESC]</button>
 </div>
 
-<!-- Secuencia de arranque FUI (rápida y saltable con clic o Esc) -->
+<!-- Secuencia de arranque FUI (decorativa, saltable con clic o Esc, omitida con prefers-reduced-motion) -->
 <div id="hudBoot" class="hud-boot" aria-hidden="true">
   <div class="hud-boot__box">
     <svg class="hud-boot__svg" viewBox="0 0 160 160" width="140" height="140">
@@ -147,24 +157,24 @@
   </div>
 </div>
 
-<!-- Regla lateral de telemetría (pantallas anchas) -->
-<aside class="hud-rail" aria-hidden="true">
+<!-- Regla lateral de telemetría (decorativa) -->
+<div class="hud-rail" aria-hidden="true">
   <span class="hud-rail__code">AXIS.Y</span>
   <div class="hud-rail__track">
     <span id="hudRailThumb" class="hud-rail__thumb"></span>
   </div>
   <span id="hudRailVal" class="hud-rail__code">000</span>
-</aside>
+</div>
 
 <header class="cabecera">
   <div class="cabecera__izq">
     <span class="hud-dot" aria-hidden="true"></span>
     <span class="cabecera__marca">CASIMIRO.ONDO</span>
-    <span class="cabecera__tag">SYS.2026</span>
+    <span class="cabecera__tag" aria-hidden="true">SYS.2026</span>
     <span id="hudScrollPct" class="cabecera__tele" aria-hidden="true">SCAN 00%</span>
   </div>
   <nav class="cabecera__nav" aria-label="Navegación principal">
-    <a href="#sobre-mi">01.PERFIL</a>
+    <a href="#sobre-mi" aria-current="location">01.PERFIL</a>
     <a href="#proyectos">02.PROYECTOS</a>
     <a href="#experiencia">03.EXPERIENCIA</a>
     <a href="#formacion">04.FORMACIÓN</a>
@@ -172,21 +182,75 @@
     <a href="#habilidades">06.STACK</a>
   </nav>
   <div class="cabecera__acciones">
-    <button id="botonMenu" class="boton-contraste boton-menu" type="button" aria-expanded="false" aria-controls="menuMovil" title="Abrir menú de navegación">
+    <button id="botonMenu" class="boton-contraste boton-menu" type="button" aria-expanded="false" aria-controls="menuMovil" aria-label="Abrir menú de navegación">
       <svg class="fui-icon" aria-hidden="true"><use href="#fui-menu"/></svg>
       <span>MENÚ</span>
     </button>
-    <button id="botonFx" class="boton-contraste boton-fx" type="button" aria-pressed="true" title="Activar o pausar animaciones FUI (Tecla F)">
-      <svg class="fui-icon" aria-hidden="true"><use href="#fui-radar"/></svg>
-      <span id="textoFx">FX: ON</span>
+    <button id="botonA11y" class="boton-contraste" type="button" aria-expanded="false" aria-controls="panelA11y" aria-label="Abrir configuración de accesibilidad W3C" title="Configuración de accesibilidad W3C">
+      <svg class="fui-icon" aria-hidden="true"><use href="#fui-a11y"/></svg>
+      <span>ACCESIBILIDAD</span>
     </button>
-    <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false" title="Alternar entre HUD Negro y HUD Blanco (Tecla M)">
+    <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false" aria-label="Cambiar entre tema oscuro y tema claro" title="Alternar HUD Oscuro / Claro (Alt+M)">
       <svg class="fui-icon" aria-hidden="true"><use href="#fui-contrast"/></svg>
       <span id="textoContraste">MODO CLARO</span>
     </button>
   </div>
   <div id="hudProgreso" class="hud-progreso" aria-hidden="true"></div>
 </header>
+
+<!-- Panel de Configuración de Accesibilidad W3C / WCAG 2.1 AAA -->
+<div id="panelA11y" class="panel-a11y hud-panel" role="dialog" aria-labelledby="tituloA11y" aria-modal="false" hidden>
+  <div class="panel-a11y__head">
+    <div>
+      <span class="seccion__meta seccion__meta--chico" aria-hidden="true">W3C WCAG 2.1 AAA // CONFIGURACIÓN</span>
+      <p id="tituloA11y" class="panel-a11y__titulo">Accesibilidad</p>
+    </div>
+    <button id="cerrarA11y" class="btn-copiar" type="button" aria-label="Cerrar panel de accesibilidad">
+      <svg class="fui-icon" aria-hidden="true"><use href="#fui-close"/></svg>
+    </button>
+  </div>
+
+  <div class="panel-a11y__grid">
+    <div class="a11y-grupo">
+      <span class="a11y-label" id="lblTamano">TAMAÑO DE TEXTO</span>
+      <div class="a11y-controles" role="group" aria-labelledby="lblTamano">
+        <button type="button" class="a11y-btn activo" data-text-scale="100" aria-pressed="true">100%</button>
+        <button type="button" class="a11y-btn" data-text-scale="115" aria-pressed="false">115%</button>
+        <button type="button" class="a11y-btn" data-text-scale="130" aria-pressed="false">130%</button>
+      </div>
+    </div>
+
+    <div class="a11y-grupo">
+      <span class="a11y-label" id="lblFuente">TIPOGRAFÍA DE LECTURA</span>
+      <div class="a11y-controles" role="group" aria-labelledby="lblFuente">
+        <button type="button" class="a11y-btn activo" data-font-mode="fui" aria-pressed="true">ESTILO FUI</button>
+        <button type="button" class="a11y-btn" data-font-mode="lectura" aria-pressed="false">LECTURA FÁCIL</button>
+      </div>
+    </div>
+
+    <div class="a11y-grupo">
+      <span class="a11y-label" id="lblFx">ANIMACIONES Y EFECTOS FUI</span>
+      <div class="a11y-controles" role="group" aria-labelledby="lblFx">
+        <button id="botonFx" type="button" class="a11y-btn activo" aria-pressed="true">
+          <svg class="fui-icon" aria-hidden="true"><use href="#fui-radar"/></svg>
+          <span id="textoFx">FX: ON</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="a11y-grupo">
+      <span class="a11y-label" id="lblEspaciado">ESPACIADO Y ENLACES SUBRAYADOS</span>
+      <div class="a11y-controles" role="group" aria-labelledby="lblEspaciado">
+        <button id="botonLecturaA11y" type="button" class="a11y-btn" aria-pressed="false">REFORZAR LECTURA: OFF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-a11y__pie">
+    <span class="a11y-hint">ATAJOS: Alt+1–6 (secciones) · Alt+M (tema) · Alt+F (FX) · Esc (cerrar)</span>
+    <button id="resetA11y" type="button" class="a11y-btn">RESTABLECER</button>
+  </div>
+</div>
 
 <!-- Menú desplegable FUI para móvil / pantallas estrechas -->
 <nav id="menuMovil" class="menu-movil hud-panel" aria-label="Navegación móvil" hidden>
@@ -199,9 +263,9 @@
   <a href="#contacto">07 // CONTACTO</a>
 </nav>
 
-<main id="contenido">
+<main id="contenido" tabindex="-1">
 
-  <section class="hero hud-panel hud-panel--hero" data-hud-track>
+  <section class="hero hud-panel hud-panel--hero" aria-labelledby="tituloNombre" data-hud-track>
     <span class="hud-beam" aria-hidden="true"></span>
     <div class="hud-barra-top">
       <span>ID // CASIMIRO ONDO OBIANG AYEVEGUE</span>
@@ -224,13 +288,15 @@
           <path d="M110 2 L110 14 M110 206 L110 218 M2 110 L14 110 M206 110 L218 110" class="fui-cross" />
         </svg>
         <span class="marco-escaneo" aria-hidden="true"></span>
-        <img class="hero__avatar" src="assets/perfil.jpg" alt="Fotografía de perfil de Casimiro Ondo Obiang en la Ciudad de las Artes y las Ciencias de Valencia">
+        <img class="hero__avatar" src="assets/perfil.jpg" width="146" height="146" alt="Fotografía de perfil de Casimiro Ondo Obiang en la Ciudad de las Artes y las Ciencias de Valencia">
         <span class="marco-pie" aria-hidden="true">VERIFIED // 100%</span>
       </div>
 
       <div class="hero__datos">
-        <p class="hero__codigo" data-decode="EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS">EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS</p>
-        <h1 class="hero__nombre" data-glitch="Casimiro Ondo Obiang">Casimiro Ondo Obiang</h1>
+        <p class="hero__codigo" aria-label="Expediente multidisciplinar, más de 13 años de experiencia">
+          <span aria-hidden="true" data-decode="EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS">EXPEDIENTE MULTIDISCIPLINAR // +13 AÑOS</span>
+        </p>
+        <h1 id="tituloNombre" class="hero__nombre">Casimiro Ondo Obiang</h1>
         <p class="hero__titulo">
           Diseñador Multimedia e Interactivo &amp; Desarrollador Web y de Software
         </p>
@@ -238,41 +304,43 @@
           Diseño Editorial · Desarrollo Web &amp; Apps (HTML5 / Rust / Godot / Unity) · Animación 2D/3D · Impresión 3D · Accesibilidad, Cine y Teatro
         </p>
 
-        <div class="hero__metricas" aria-label="Resumen rápido">
-          <div class="metrica">
+        <ul class="hero__metricas" aria-label="Indicadores clave de perfil">
+          <li class="metrica">
             <span class="metrica__valor" data-count-prefix="+" data-count-to="13">+13</span>
             <span class="metrica__clave">AÑOS EXP.</span>
-            <span class="metrica__bar"><i style="--w: 92%"></i></span>
-          </div>
-          <div class="metrica">
+            <span class="metrica__bar" aria-hidden="true"><i style="--w: 92%"></i></span>
+          </li>
+          <li class="metrica">
             <span class="metrica__valor">RUST · C#</span>
             <span class="metrica__clave">SOFTWARE &amp; WEB</span>
-            <span class="metrica__bar"><i style="--w: 88%"></i></span>
-          </div>
-          <div class="metrica">
+            <span class="metrica__bar" aria-hidden="true"><i style="--w: 88%"></i></span>
+          </li>
+          <li class="metrica">
             <span class="metrica__valor">2D / 3D</span>
             <span class="metrica__clave">ANIM. &amp; IMP. 3D</span>
-            <span class="metrica__bar"><i style="--w: 95%"></i></span>
-          </div>
-          <div class="metrica">
+            <span class="metrica__bar" aria-hidden="true"><i style="--w: 95%"></i></span>
+          </li>
+          <li class="metrica">
             <span class="metrica__valor" data-count-to="5">5</span>
             <span class="metrica__clave">IDIOMAS + BRAILLE</span>
-            <span class="metrica__bar"><i style="--w: 100%"></i></span>
-          </div>
-        </div>
+            <span class="metrica__bar" aria-hidden="true"><i style="--w: 100%"></i></span>
+          </li>
+        </ul>
 
         <div class="hero__acciones">
           <a class="boton boton--relleno" href="assets/CV-Casimiro-Ondo-Obiang.pdf" download>
             <svg class="fui-icon" aria-hidden="true"><use href="#fui-download"/></svg>
             DESCARGAR CV PDF
           </a>
-          <a class="boton boton--borde" href="https://wa.me/34611157517" target="_blank" rel="noopener">
+          <a class="boton boton--borde" href="https://wa.me/34611157517" target="_blank" rel="noopener noreferrer">
             <svg class="fui-icon" aria-hidden="true"><use href="#fui-chat"/></svg>
             WHATSAPP
+            <span class="sr-only"> (se abre en una nueva pestaña)</span>
           </a>
-          <a class="boton boton--borde" href="https://github.com/malabo1990" target="_blank" rel="noopener">
+          <a class="boton boton--borde" href="https://github.com/malabo1990" target="_blank" rel="noopener noreferrer">
             <svg class="fui-icon" aria-hidden="true"><use href="#fui-code"/></svg>
             GITHUB
+            <span class="sr-only"> (se abre en una nueva pestaña)</span>
           </a>
         </div>
       </div>
@@ -286,13 +354,13 @@
       </svg>
     </div>
 
-    <div class="hud-filtros" role="toolbar" aria-label="Filtrar perfil por disciplina">
-      <span class="hud-filtros__label">FILTRO DISCIPLINA //</span>
-      <button class="filtro-btn activo" type="button" data-filter="all" aria-pressed="true">TODOS</button>
-      <button class="filtro-btn" type="button" data-filter="software" aria-pressed="false">SOFTWARE &amp; MOTORES</button>
-      <button class="filtro-btn" type="button" data-filter="diseno" aria-pressed="false">DISEÑO &amp; EDITORIAL</button>
-      <button class="filtro-btn" type="button" data-filter="3d" aria-pressed="false">3D &amp; IMPRESIÓN 3D</button>
-      <button class="filtro-btn" type="button" data-filter="docencia" aria-pressed="false">ACCESIBILIDAD &amp; DOCENCIA</button>
+    <div class="hud-filtros" role="toolbar" aria-label="Filtrar y navegar por disciplina">
+      <span class="hud-filtros__label" id="lblFiltro">FILTRO DISCIPLINA //</span>
+      <button class="filtro-btn activo" type="button" data-filter="all" aria-pressed="true" aria-controls="proyectos experiencia formacion trayectoria">TODOS</button>
+      <button class="filtro-btn" type="button" data-filter="software" aria-pressed="false" aria-controls="proyectos experiencia formacion trayectoria">SOFTWARE &amp; MOTORES</button>
+      <button class="filtro-btn" type="button" data-filter="diseno" aria-pressed="false" aria-controls="proyectos experiencia formacion trayectoria">DISEÑO &amp; EDITORIAL</button>
+      <button class="filtro-btn" type="button" data-filter="3d" aria-pressed="false" aria-controls="proyectos experiencia formacion trayectoria">3D &amp; IMPRESIÓN 3D</button>
+      <button class="filtro-btn" type="button" data-filter="docencia" aria-pressed="false" aria-controls="proyectos experiencia formacion trayectoria">ACCESIBILIDAD &amp; DOCENCIA</button>
       <span id="filtroEstado" class="hud-filtros__estado" aria-live="polite">MODO: VISTA COMPLETA</span>
     </div>
   </section>
@@ -300,9 +368,9 @@
   <div class="disposicion">
     <div class="columna-principal">
 
-      <section id="sobre-mi" class="seccion hud-panel" data-hud-track>
+      <section id="sobre-mi" class="seccion hud-panel" aria-labelledby="tituloPerfil" data-hud-track>
         <div class="seccion__meta" aria-hidden="true">SEC-01 // PERFIL &amp; CAPACIDADES</div>
-        <h2 class="seccion__titulo">
+        <h2 id="tituloPerfil" class="seccion__titulo">
           <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-profile"/></svg>
           Perfil Profesional
         </h2>
@@ -320,34 +388,34 @@
 
         <div class="grid-areas">
           <button class="bloque-area" type="button" data-filter-trigger="diseno" aria-pressed="false">
-            <span class="bloque-area__idx">01 // PULSAR PARA FILTRAR</span>
-            <h3>Diseño &amp; Editorial</h3>
-            <p>Identidad visual, branding, maquetación editorial, ilustración, fotografía y comunicación inclusiva.</p>
+            <span class="bloque-area__idx" aria-hidden="true">01 // PULSAR PARA FILTRAR</span>
+            <span class="bloque-area__titulo">Diseño &amp; Editorial</span>
+            <span class="bloque-area__desc">Identidad visual, branding, maquetación editorial, ilustración, fotografía y comunicación inclusiva.</span>
           </button>
           <button class="bloque-area" type="button" data-filter-trigger="software" aria-pressed="false">
-            <span class="bloque-area__idx">02 // PULSAR PARA FILTRAR</span>
-            <h3>Software &amp; Videojuegos</h3>
-            <p>Desarrollo de apps creativas en Rust, editores interactivos, Godot Engine, Unity 3D, C# y web HTML5/CSS/JS.</p>
+            <span class="bloque-area__idx" aria-hidden="true">02 // PULSAR PARA FILTRAR</span>
+            <span class="bloque-area__titulo">Software &amp; Videojuegos</span>
+            <span class="bloque-area__desc">Desarrollo de apps creativas en Rust, editores interactivos, Godot Engine, Unity 3D, C# y web HTML5/CSS/JS.</span>
           </button>
           <button class="bloque-area" type="button" data-filter-trigger="3d" aria-pressed="false">
-            <span class="bloque-area__idx">03 // PULSAR PARA FILTRAR</span>
-            <h3>3D, Vídeo &amp; Fabricación</h3>
-            <p>Modelado y cortometrajes 3D, animación 2D (Moho Pro, Rive), edición audiovisual e impresión 3D.</p>
+            <span class="bloque-area__idx" aria-hidden="true">03 // PULSAR PARA FILTRAR</span>
+            <span class="bloque-area__titulo">3D, Vídeo &amp; Fabricación</span>
+            <span class="bloque-area__desc">Modelado y cortometrajes 3D, animación 2D (Moho Pro, Rive), edición audiovisual e impresión 3D.</span>
           </button>
           <button class="bloque-area" type="button" data-filter-trigger="docencia" aria-pressed="false">
-            <span class="bloque-area__idx">04 // PULSAR PARA FILTRAR</span>
-            <h3>Accesibilidad &amp; Docencia</h3>
-            <p>Diseño para todos, lengua de signos (LSE/LSGE), Braille, formación técnica y ponencias universitarias.</p>
+            <span class="bloque-area__idx" aria-hidden="true">04 // PULSAR PARA FILTRAR</span>
+            <span class="bloque-area__titulo">Accesibilidad &amp; Docencia</span>
+            <span class="bloque-area__desc">Diseño para todos, lengua de signos (LSE/LSGE), Braille, formación técnica y ponencias universitarias.</span>
           </button>
         </div>
       </section>
 
-      <section id="proyectos" class="seccion hud-panel" data-hud-track data-filter-section>
+      <section id="proyectos" class="seccion hud-panel" aria-labelledby="tituloProyectos" data-hud-track data-filter-section>
         <div class="seccion__meta" aria-hidden="true">SEC-02 // I+D · SOFTWARE PROPIO</div>
-        <h2 class="seccion__titulo">
+        <h2 id="tituloProyectos" class="seccion__titulo">
           <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-modules"/></svg>
           <span>Proyectos Personales y Software</span>
-          <span class="seccion__contador" data-sec-count></span>
+          <span class="seccion__contador" data-sec-count aria-live="polite"></span>
         </h2>
         <div class="tarjetas-proyecto">
           <article class="tarjeta-proyecto" data-areas="software diseno">
@@ -363,8 +431,9 @@
               entornos: <strong>Editor</strong> (interfaces, curvas de animación e interacciones) y
               <strong>Mirror</strong> (ejecución e interacción directa con proyectos creados).
             </p>
-            <a class="enlace-proyecto" href="https://malabo1990.github.io/ihtml-web/" target="_blank" rel="noopener">
+            <a class="enlace-proyecto" href="https://malabo1990.github.io/ihtml-web/" target="_blank" rel="noopener noreferrer">
               ABRIR SITIO IHTML ↗
+              <span class="sr-only"> (se abre en una nueva pestaña)</span>
             </a>
           </article>
 
@@ -381,8 +450,9 @@
               adaptables</strong> (Smart, Modern y Professional), motor vectorial en GDScript + Rust,
               formato nativo y arquitectura modular.
             </p>
-            <a class="enlace-proyecto" href="https://malabo1990.github.io/vectopen-web/" target="_blank" rel="noopener">
+            <a class="enlace-proyecto" href="https://malabo1990.github.io/vectopen-web/" target="_blank" rel="noopener noreferrer">
               ABRIR SITIO VECTOPEN ↗
+              <span class="sr-only"> (se abre en una nueva pestaña)</span>
             </a>
           </article>
 
@@ -403,12 +473,12 @@
         </div>
       </section>
 
-      <section id="experiencia" class="seccion hud-panel" data-hud-track data-filter-section>
+      <section id="experiencia" class="seccion hud-panel" aria-labelledby="tituloExperiencia" data-hud-track data-filter-section>
         <div class="seccion__meta" aria-hidden="true">SEC-03 // HISTORIAL CRONOLÓGICO</div>
-        <h2 class="seccion__titulo">
+        <h2 id="tituloExperiencia" class="seccion__titulo">
           <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-timeline"/></svg>
           <span>Experiencia Profesional Completa</span>
-          <span class="seccion__contador" data-sec-count></span>
+          <span class="seccion__contador" data-sec-count aria-live="polite"></span>
         </h2>
         <ol class="linea-tiempo">
           <li data-areas="diseno">
@@ -489,12 +559,12 @@
         </ol>
       </section>
 
-      <section id="formacion" class="seccion hud-panel" data-hud-track data-filter-section>
+      <section id="formacion" class="seccion hud-panel" aria-labelledby="tituloFormacion" data-hud-track data-filter-section>
         <div class="seccion__meta" aria-hidden="true">SEC-04 // EDUCACIÓN &amp; ESPECIALIZACIÓN</div>
-        <h2 class="seccion__titulo">
+        <h2 id="tituloFormacion" class="seccion__titulo">
           <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-academy"/></svg>
           <span>Formación Académica y Complementaria</span>
-          <span class="seccion__contador" data-sec-count></span>
+          <span class="seccion__contador" data-sec-count aria-live="polite"></span>
         </h2>
 
         <div class="subbloques-formacion">
@@ -532,12 +602,12 @@
         </div>
       </section>
 
-      <section id="trayectoria" class="seccion hud-panel" data-hud-track data-filter-section>
+      <section id="trayectoria" class="seccion hud-panel" aria-labelledby="tituloTrayectoria" data-hud-track data-filter-section>
         <div class="seccion__meta" aria-hidden="true">SEC-05 // ONG · HARDWARE · ARTES · DEPORTE</div>
-        <h2 class="seccion__titulo">
+        <h2 id="tituloTrayectoria" class="seccion__titulo">
           <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-cube"/></svg>
           <span>ONG, Impresión 3D, Cine, Teatro y Deporte</span>
-          <span class="seccion__contador" data-sec-count></span>
+          <span class="seccion__contador" data-sec-count aria-live="polite"></span>
         </h2>
 
         <div class="tarjetas-proyecto">
@@ -554,8 +624,9 @@
               <li><strong>Vocal:</strong> Asociación de Personas Sordas de Gipuzkoa, MagicSign y Mintzagor</li>
               <li><strong>Juventud:</strong> FASOCIDE y ASOCIDE</li>
             </ul>
-            <a class="enlace-proyecto" href="https://info-lsge.github.io/web/" target="_blank" rel="noopener">
+            <a class="enlace-proyecto" href="https://info-lsge.github.io/web/" target="_blank" rel="noopener noreferrer">
               ABRIR WEB ONG LSGE ↗
+              <span class="sr-only"> (se abre en una nueva pestaña)</span>
             </a>
           </article>
 
@@ -599,11 +670,11 @@
 
     </div>
 
-    <aside class="columna-lateral">
+    <aside class="columna-lateral" aria-label="Contacto, stack técnico y premios">
 
-      <section id="contacto" class="tarjeta-lateral hud-panel" data-hud-track>
+      <section id="contacto" class="tarjeta-lateral hud-panel" aria-labelledby="tituloContacto" data-hud-track>
         <div class="seccion__meta seccion__meta--chico" aria-hidden="true">LINK // CONTACTO</div>
-        <h2 class="seccion__titulo seccion__titulo--chico">
+        <h2 id="tituloContacto" class="seccion__titulo seccion__titulo--chico">
           <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-comms"/></svg>
           Contacto
         </h2>
@@ -611,27 +682,27 @@
           <li>
             <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-mail"/></svg>
             <a href="mailto:malabo1990@gmail.com">malabo1990@gmail.com</a>
-            <button class="btn-copiar" type="button" data-copy="malabo1990@gmail.com" title="Copiar email" aria-label="Copiar email">
+            <button class="btn-copiar" type="button" data-copy="malabo1990@gmail.com" title="Copiar correo electrónico" aria-label="Copiar correo electrónico malabo1990@gmail.com">
               <svg class="fui-icon" aria-hidden="true"><use href="#fui-copy"/></svg>
             </button>
           </li>
           <li>
             <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-phone"/></svg>
-            <a href="https://wa.me/34611157517" target="_blank" rel="noopener">+34 611 157 517 (España · SMS / WhatsApp)</a>
-            <button class="btn-copiar" type="button" data-copy="+34 611 157 517" title="Copiar teléfono España" aria-label="Copiar teléfono España">
+            <a href="https://wa.me/34611157517" target="_blank" rel="noopener noreferrer">+34 611 157 517 (España · SMS / WhatsApp)<span class="sr-only"> (se abre en una nueva pestaña)</span></a>
+            <button class="btn-copiar" type="button" data-copy="+34 611 157 517" title="Copiar teléfono de España" aria-label="Copiar teléfono de España +34 611 157 517">
               <svg class="fui-icon" aria-hidden="true"><use href="#fui-copy"/></svg>
             </button>
           </li>
           <li>
             <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-chat"/></svg>
-            <a href="https://wa.me/240555776248" target="_blank" rel="noopener">+240 555 776 248 (WhatsApp)</a>
-            <button class="btn-copiar" type="button" data-copy="+240 555 776 248" title="Copiar teléfono Guinea Ecuatorial" aria-label="Copiar teléfono Guinea Ecuatorial">
+            <a href="https://wa.me/240555776248" target="_blank" rel="noopener noreferrer">+240 555 776 248 (WhatsApp)<span class="sr-only"> (se abre en una nueva pestaña)</span></a>
+            <button class="btn-copiar" type="button" data-copy="+240 555 776 248" title="Copiar teléfono de Guinea Ecuatorial" aria-label="Copiar teléfono de Guinea Ecuatorial +240 555 776 248">
               <svg class="fui-icon" aria-hidden="true"><use href="#fui-copy"/></svg>
             </button>
           </li>
           <li>
             <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-code"/></svg>
-            <a href="https://github.com/malabo1990" target="_blank" rel="noopener">github.com/malabo1990</a>
+            <a href="https://github.com/malabo1990" target="_blank" rel="noopener noreferrer">github.com/malabo1990<span class="sr-only"> (se abre en una nueva pestaña)</span></a>
           </li>
           <li>
             <svg class="fui-icon icono-contacto" aria-hidden="true"><use href="#fui-pin"/></svg>
@@ -640,49 +711,52 @@
         </ul>
       </section>
 
-      <section id="habilidades" class="tarjeta-lateral hud-panel" data-hud-track>
+      <section id="habilidades" class="tarjeta-lateral hud-panel" aria-labelledby="tituloStack" data-hud-track>
         <div class="seccion__meta seccion__meta--chico" aria-hidden="true">SYS // STACK INTERACTIVO</div>
-        <h2 class="seccion__titulo seccion__titulo--chico">
+        <h2 id="tituloStack" class="seccion__titulo seccion__titulo--chico">
           <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-stack"/></svg>
           Stack Técnico
         </h2>
 
-        <div id="stackInspector" class="stack-inspector" aria-live="polite">
-          <span class="stack-inspector__label">INSPECTOR // MÓDULO ACTIVO</span>
-          <p id="stackInspectorTexto" class="stack-inspector__texto">
+        <div id="stackInspector" class="stack-inspector">
+          <span class="stack-inspector__label" aria-hidden="true">INSPECTOR // MÓDULO ACTIVO</span>
+          <p id="stackInspectorTexto" class="stack-inspector__texto" aria-hidden="true">
             RUST // Desarrollo de herramientas nativas, GDExtension en Vectopen e integraciones técnicas.
+          </p>
+          <p id="stackInspectorSr" class="sr-only" aria-live="polite" aria-atomic="true">
+            Rust: Desarrollo de herramientas nativas, GDExtension en Vectopen e integraciones técnicas.
           </p>
         </div>
 
         <h3 class="subtitulo">Desarrollo &amp; Motores</h3>
         <ul class="lista-chips">
-          <li><button type="button" class="chip-btn activo" data-areas="software" data-info="RUST // Desarrollo de herramientas nativas, GDExtension en Vectopen e integraciones técnicas.">Rust</button></li>
-          <li><button type="button" class="chip-btn" data-areas="software" data-info="GODOT ENGINE // Editor vectorial Vectopen con renderizado 2D, UI adaptable y herramientas propias.">Godot Engine</button></li>
-          <li><button type="button" class="chip-btn" data-areas="software 3d" data-info="UNITY 3D // Entornos interactivos y desarrollo de videojuegos en C#.">Unity 3D</button></li>
-          <li><button type="button" class="chip-btn" data-areas="software" data-info="C# // Programación orientada a objetos para videojuegos, aplicaciones y tooling.">C#</button></li>
-          <li><button type="button" class="chip-btn" data-areas="software diseno" data-info="HTML5 / CSS / JS // Base de IHTML (Editor & Mirror) y sitios web accesibles como este CV.">HTML5 / CSS / JS</button></li>
-          <li><button type="button" class="chip-btn" data-areas="software 3d" data-info="RASPBERRY PI // Curso de Internet de las Cosas (IoT) y prototipado físico conectado.">Raspberry Pi</button></li>
+          <li><button type="button" class="chip-btn activo" aria-pressed="true" aria-controls="stackInspector" data-areas="software" data-info="RUST // Desarrollo de herramientas nativas, GDExtension en Vectopen e integraciones técnicas.">Rust</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="software" data-info="GODOT ENGINE // Editor vectorial Vectopen con renderizado 2D, UI adaptable y herramientas propias.">Godot Engine</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="software 3d" data-info="UNITY 3D // Entornos interactivos y desarrollo de videojuegos en C#.">Unity 3D</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="software" data-info="C# // Programación orientada a objetos para videojuegos, aplicaciones y tooling.">C#</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="software diseno" data-info="HTML5 / CSS / JS // Base de IHTML (Editor & Mirror) y sitios web accesibles como este CV.">HTML5 / CSS / JS</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="software 3d" data-info="RASPBERRY PI // Curso de Internet de las Cosas (IoT) y prototipado físico conectado.">Raspberry Pi</button></li>
         </ul>
 
         <h3 class="subtitulo">Diseño &amp; Editorial</h3>
         <ul class="lista-chips">
-          <li><button type="button" class="chip-btn" data-areas="diseno docencia" data-info="PHOTOSHOP // +13 años en retoque, composición gráfica, docencia (Manos K Ríen) y dirección de arte.">Photoshop</button></li>
-          <li><button type="button" class="chip-btn" data-areas="diseno" data-info="ILLUSTRATOR // Branding, logotipos premiados (Euskal Gorrak, FASOCIDE, San Sebastián) e ilustración.">Illustrator</button></li>
-          <li><button type="button" class="chip-btn" data-areas="diseno" data-info="INDESIGN // Maquetación editorial profesional (Gobierno Vasco, CNSE, AransGi, publicaciones).">InDesign</button></li>
-          <li><button type="button" class="chip-btn" data-areas="diseno" data-info="SUITE AFFINITY // Photo, Designer y Publisher para diseño editorial, ilustración y maquetación.">Affinity Photo / Designer / Publisher</button></li>
-          <li><button type="button" class="chip-btn" data-areas="diseno software" data-info="FIGMA // Diseño de interfaces UI/UX y sistemas de diseño para aplicaciones interactivas.">Figma</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="diseno docencia" data-info="PHOTOSHOP // +13 años en retoque, composición gráfica, docencia (Manos K Ríen) y dirección de arte.">Photoshop</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="diseno" data-info="ILLUSTRATOR // Branding, logotipos premiados (Euskal Gorrak, FASOCIDE, San Sebastián) e ilustración.">Illustrator</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="diseno" data-info="INDESIGN // Maquetación editorial profesional (Gobierno Vasco, CNSE, AransGi, publicaciones).">InDesign</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="diseno" data-info="SUITE AFFINITY // Photo, Designer y Publisher para diseño editorial, ilustración y maquetación.">Affinity Photo / Designer / Publisher</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="diseno software" data-info="FIGMA // Diseño de interfaces UI/UX y sistemas de diseño para aplicaciones interactivas.">Figma</button></li>
         </ul>
 
         <h3 class="subtitulo">3D, Animación &amp; Vídeo</h3>
         <ul class="lista-chips">
-          <li><button type="button" class="chip-btn" data-areas="3d" data-info="BLENDER 3D // Modelado 3D, iluminación, renderizado y piezas para entornos interactivos e impresión.">Blender 3D</button></li>
-          <li><button type="button" class="chip-btn" data-areas="3d" data-info="CINEMA 4D // Formación especializada en 3D y motion graphics.">Cinema 4D</button></li>
-          <li><button type="button" class="chip-btn" data-areas="3d diseno" data-info="MOHO PRO // Animación 2D profesional por huesos y rigging.">Moho Pro (2D)</button></li>
-          <li><button type="button" class="chip-btn" data-areas="3d software" data-info="RIVE.APP // Animación vectorial interactiva en tiempo real para UI y apps.">Rive.app</button></li>
-          <li><button type="button" class="chip-btn" data-areas="3d diseno" data-info="AFTER EFFECTS // Composición, VFX y motion graphics.">After Effects</button></li>
-          <li><button type="button" class="chip-btn" data-areas="3d diseno" data-info="PREMIERE PRO // Montaje y edición audiovisual.">Premiere Pro</button></li>
-          <li><button type="button" class="chip-btn" data-areas="3d diseno" data-info="DAVINCI RESOLVE // Edición, etalonaje y acabado audiovisual.">DaVinci Resolve</button></li>
-          <li><button type="button" class="chip-btn" data-areas="3d" data-info="TINKERCAD & IMPRESIÓN 3D // Modelado rápido y laminado en Cura / Slic3r para Ender 3 v2 y Colido.">Tinkercad · Cura · Slic3r</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="3d" data-info="BLENDER 3D // Modelado 3D, iluminación, renderizado y piezas para entornos interactivos e impresión.">Blender 3D</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="3d" data-info="CINEMA 4D // Formación especializada en 3D y motion graphics.">Cinema 4D</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="3d diseno" data-info="MOHO PRO // Animación 2D profesional por huesos y rigging.">Moho Pro (2D)</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="3d software" data-info="RIVE.APP // Animación vectorial interactiva en tiempo real para UI y apps.">Rive.app</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="3d diseno" data-info="AFTER EFFECTS // Composición, VFX y motion graphics.">After Effects</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="3d diseno" data-info="PREMIERE PRO // Montaje y edición audiovisual.">Premiere Pro</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="3d diseno" data-info="DAVINCI RESOLVE // Edición, etalonaje y acabado audiovisual.">DaVinci Resolve</button></li>
+          <li><button type="button" class="chip-btn" aria-pressed="false" aria-controls="stackInspector" data-areas="3d" data-info="TINKERCAD & IMPRESIÓN 3D // Modelado rápido y laminado en Cura / Slic3r para Ender 3 v2 y Colido.">Tinkercad · Cura · Slic3r</button></li>
         </ul>
 
         <h3 class="subtitulo">Competencias</h3>
@@ -708,9 +782,9 @@
         </ul>
       </section>
 
-      <section id="premios" class="tarjeta-lateral hud-panel" data-hud-track>
+      <section id="premios" class="tarjeta-lateral hud-panel" aria-labelledby="tituloPremios" data-hud-track>
         <div class="seccion__meta seccion__meta--chico" aria-hidden="true">LOG // RECONOCIMIENTOS</div>
-        <h2 class="seccion__titulo seccion__titulo--chico">
+        <h2 id="tituloPremios" class="seccion__titulo seccion__titulo--chico">
           <svg class="fui-icon icono-titulo" aria-hidden="true"><use href="#fui-award"/></svg>
           Premios
         </h2>
@@ -744,7 +818,7 @@
 </main>
 
 <footer class="pie">
-  <p>SYS.END // &copy; <span id="anio"></span> CASIMIRO ONDO OBIANG · TECLAS: [1–6] SECCIÓN · [M] MODO HUD · [F] FX · [ESC] RESET</p>
+  <p>SYS.END // &copy; <span id="anio"></span> CASIMIRO ONDO OBIANG · W3C WCAG 2.1 AAA &amp; WAI-ARIA · ATAJOS: Alt+1–6 · Alt+M · Alt+F · ESC</p>
 </footer>
 
 <script src="js/main.js"></script>
