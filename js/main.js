@@ -128,16 +128,24 @@ document.addEventListener("click", (ev) => {
       cerrarPanelA11y(false);
     }
   }
+  if (menuMovil && !menuMovil.hidden) {
+    if (!menuMovil.contains(ev.target) && ev.target !== botonMenu && !botonMenu.contains(ev.target)) {
+      cerrarMenuMovil(false);
+    }
+  }
 });
 
 /* Modo HUD Oscuro / Claro */
+const metaThemeColor = document.querySelector('meta[name="theme-color"]');
 function aplicarContraste(activo, conAnim = false) {
   if (activo) {
     raiz.setAttribute("data-contraste", "alto");
     if (textoContraste) textoContraste.textContent = "MODO OSCURO";
+    if (metaThemeColor) metaThemeColor.setAttribute("content", "#ffffff");
   } else {
     raiz.removeAttribute("data-contraste");
     if (textoContraste) textoContraste.textContent = "MODO CLARO";
+    if (metaThemeColor) metaThemeColor.setAttribute("content", "#040405");
   }
   botonContraste.setAttribute("aria-pressed", String(activo));
   if (conAnim) {

@@ -451,7 +451,8 @@ body {
 }
 
 img { max-width: 100%; }
-a { color: var(--texto); }
+a { color: var(--texto); touch-action: manipulation; }
+button { touch-action: manipulation; }
 
 a:focus-visible,
 button:focus-visible {
@@ -713,14 +714,22 @@ button:focus-visible {
 }
 
 .menu-movil a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--fuente-mono);
   font-size: 0.74rem;
   letter-spacing: 0.06em;
   text-decoration: none;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--borde);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borde-control);
   background: var(--fondo-elevado);
   transition: background 0.15s ease, color 0.15s ease;
+}
+
+.menu-movil a.menu-movil__full {
+  grid-column: 1 / -1;
+  justify-content: center;
 }
 
 .menu-movil a:hover,
@@ -1094,7 +1103,7 @@ button:focus-visible {
   gap: 0.6rem;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 840px) {
   .hero__metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -1454,7 +1463,7 @@ button:focus-visible {
 /* Tarjetas de proyectos */
 .tarjetas-proyecto {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
   gap: 0.9rem;
 }
 
@@ -1649,7 +1658,7 @@ button:focus-visible {
 /* Formación */
 .subbloques-formacion {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 1.25rem;
 }
 
@@ -1856,9 +1865,275 @@ button:focus-visible {
 
 .pie {
   text-align: center;
-  padding: 1.5rem 1rem 2.5rem;
+  padding: 1.5rem 1rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
   color: var(--texto-tenue);
   font-family: var(--fuente-mono);
   font-size: 0.7rem;
   letter-spacing: 0.08em;
+}
+
+/* ==========================================================================
+   ADAPTACIÓN MÓVIL Y TÁCTIL (teléfonos 320px–640px y tablets)
+   ========================================================================== */
+@media (max-width: 640px) {
+  :root {
+    --cabecera-alto: 54px;
+  }
+
+  body {
+    padding-top: calc(var(--cabecera-alto) + 18px);
+  }
+
+  .cabecera {
+    top: max(8px, env(safe-area-inset-top, 0px));
+    width: calc(100vw - 16px);
+    padding: 0 0.65rem;
+  }
+
+  .cabecera.cabecera--comprimida {
+    top: max(6px, env(safe-area-inset-top, 0px));
+    height: 50px;
+  }
+
+  .boton-contraste {
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  .boton-contraste .fui-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .menu-movil,
+  .hud-panel.menu-movil {
+    width: calc(100vw - 16px);
+    top: calc(var(--cabecera-alto) + 14px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.6rem;
+  }
+
+  .panel-a11y,
+  .hud-panel.panel-a11y {
+    right: 8px;
+    width: calc(100vw - 16px);
+    top: calc(var(--cabecera-alto) + 14px);
+    max-height: calc(100dvh - var(--cabecera-alto) - 28px);
+    padding: 1rem;
+  }
+
+  .a11y-btn {
+    min-height: 42px;
+    padding: 0.4rem 0.78rem;
+  }
+
+  .hero {
+    width: calc(100vw - 16px);
+    margin: 0.5rem auto 1.1rem;
+    padding: 0.95rem 0.9rem 1.15rem;
+  }
+
+  .hud-barra-top {
+    font-size: 0.64rem;
+    gap: 0.3rem 0.65rem;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  #hudCursorCoord,
+  .hud-signal {
+    display: none;
+  }
+
+  .hero__visor {
+    gap: 1rem;
+  }
+
+  .hero__marco-avatar {
+    width: 174px;
+    height: 174px;
+    padding: 0.7rem;
+  }
+
+  .hero__avatar {
+    width: 114px;
+    height: 114px;
+  }
+
+  .hero__nombre {
+    font-size: clamp(1.35rem, 6.2vw, 1.75rem);
+  }
+
+  .hero__titulo {
+    font-size: 0.96rem;
+    line-height: 1.35;
+  }
+
+  .hero__subtitulo {
+    font-size: 0.84rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .hero__metricas {
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+
+  .metrica {
+    padding: 0.48rem 0.55rem;
+  }
+
+  .hero__acciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .hero__acciones .boton:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .boton {
+    min-height: 44px;
+    justify-content: center;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.76rem;
+  }
+
+  .hud-wave-wrap {
+    margin-top: 0.9rem;
+    height: 18px;
+  }
+
+  .hud-filtros {
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  .hud-filtros__label {
+    width: 100%;
+    margin-bottom: 0.1rem;
+  }
+
+  .filtro-btn {
+    min-height: 40px;
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 0.42rem 0.62rem;
+    font-size: 0.69rem;
+  }
+
+  .hud-filtros__estado {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 0.25rem;
+    text-align: left;
+  }
+
+  .disposicion {
+    width: calc(100vw - 16px);
+    gap: 1.1rem;
+    margin-bottom: 2.2rem;
+  }
+
+  .columna-principal,
+  .columna-lateral {
+    gap: 1.1rem;
+  }
+
+  .seccion,
+  .tarjeta-lateral {
+    padding: 1.05rem 0.95rem;
+    scroll-margin-top: calc(var(--cabecera-alto) + 20px);
+  }
+
+  .seccion__titulo {
+    flex-wrap: wrap;
+    font-size: 0.95rem;
+    gap: 0.4rem 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .seccion__contador {
+    font-size: 0.64rem;
+  }
+
+  .bloque-area {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .tarjeta-proyecto {
+    padding: 0.95rem 0.9rem;
+  }
+
+  .enlace-proyecto {
+    min-height: 40px;
+  }
+
+  .linea-tiempo li {
+    padding: 0.4rem 0.45rem 0.95rem 1.05rem;
+  }
+
+  .chip-btn {
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0.38rem 0.72rem;
+  }
+
+  .lista-contacto {
+    gap: 0.55rem;
+  }
+
+  .lista-contacto a {
+    min-height: 40px;
+    font-size: 0.78rem;
+  }
+
+  .btn-copiar {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .hud-filtro-bar {
+    width: calc(100vw - 16px);
+    justify-content: space-between;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    padding: 0.5rem 0.7rem;
+    font-size: 0.68rem;
+  }
+
+  .hud-filtro-bar__btn {
+    min-height: 40px;
+    padding: 0.38rem 0.7rem;
+  }
+
+  .hud-toast {
+    left: 8px;
+    right: 8px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .cabecera__marca {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .cabecera__acciones {
+    gap: 0.28rem;
+  }
+
+  .menu-movil,
+  .hud-panel.menu-movil {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-movil a.menu-movil__full {
+    justify-content: flex-start;
+  }
 }
