@@ -596,7 +596,7 @@ button:focus-visible {
 }
 
 /* Panel de Configuración de Accesibilidad W3C (polaridad invertida para máximo contraste FUI) */
-.panel-a11y,
+#panelA11y.panel-a11y,
 .hud-panel.panel-a11y {
   --fondo: #ffffff;
   --fondo-panel: #ffffff;
@@ -618,11 +618,12 @@ button:focus-visible {
   overflow-y: auto;
   z-index: 60;
   padding: 1.15rem 1.25rem;
+  background: var(--fondo-panel);
   color: var(--texto);
   border-color: var(--borde-fuerte);
 }
 
-:root[data-contraste="alto"] .panel-a11y,
+:root[data-contraste="alto"] #panelA11y.panel-a11y,
 :root[data-contraste="alto"] .hud-panel.panel-a11y {
   --fondo: #040405;
   --fondo-panel: #08090c;
@@ -636,6 +637,7 @@ button:focus-visible {
   --borde-fuerte: #ffffff;
   --spot: rgba(255, 255, 255, 0.08);
   --glow: 0 18px 48px rgba(0, 0, 0, 0.38);
+  background: var(--fondo-panel);
   color: var(--texto);
   border-color: var(--borde-fuerte);
 }
