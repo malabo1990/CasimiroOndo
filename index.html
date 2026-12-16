@@ -191,10 +191,6 @@
       <svg class="fui-icon" aria-hidden="true"><use href="#fui-a11y"/></svg>
       <span>ACCESIBILIDAD</span>
     </button>
-    <button id="botonContraste" class="boton-contraste" type="button" aria-pressed="false" aria-label="Cambiar entre tema oscuro y tema claro" title="Alternar HUD Oscuro / Claro (Alt+M)">
-      <svg class="fui-icon" aria-hidden="true"><use href="#fui-contrast"/></svg>
-      <span id="textoContraste">MODO CLARO</span>
-    </button>
   </div>
   <div id="hudProgreso" class="hud-progreso" aria-hidden="true"></div>
 </header>
@@ -212,6 +208,20 @@
   </div>
 
   <div class="panel-a11y__grid">
+    <div class="a11y-grupo">
+      <span class="a11y-label" id="lblTema">TEMA Y CONTRASTE (WCAG AAA)</span>
+      <div class="a11y-controles" role="group" aria-labelledby="lblTema">
+        <button type="button" class="a11y-btn activo" data-tema="oscuro" aria-pressed="true">
+          <svg class="fui-icon" aria-hidden="true"><use href="#fui-contrast"/></svg>
+          <span>MODO OSCURO</span>
+        </button>
+        <button type="button" class="a11y-btn" data-tema="claro" aria-pressed="false">
+          <svg class="fui-icon" aria-hidden="true"><use href="#fui-contrast"/></svg>
+          <span>MODO CLARO</span>
+        </button>
+      </div>
+    </div>
+
     <div class="a11y-grupo">
       <span class="a11y-label" id="lblTamano">TAMAÑO DE TEXTO</span>
       <div class="a11y-controles" role="group" aria-labelledby="lblTamano">

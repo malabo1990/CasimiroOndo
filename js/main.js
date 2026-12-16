@@ -1,7 +1,5 @@
 document.getElementById("anio").textContent = new Date().getFullYear();
 
-const botonContraste = document.getElementById("botonContraste");
-const textoContraste = document.getElementById("textoContraste");
 const botonFx = document.getElementById("botonFx");
 const textoFx = document.getElementById("textoFx");
 const botonMenu = document.getElementById("botonMenu");
@@ -135,22 +133,28 @@ document.addEventListener("click", (ev) => {
   }
 });
 
-/* Modo HUD Oscuro / Claro */
+/* Modo HUD Oscuro / Claro (dentro del panel de Accesibilidad W3C) */
 const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+const btnsTema = document.querySelectorAll("[data-tema]");
+let temaClaroActivo = false;
+
 function aplicarContraste(activo, conAnim = false) {
-  if (activo) {
+  temaClaroActivo = Boolean(activo);
+  if (temaClaroActivo) {
     raiz.setAttribute("data-contraste", "alto");
-    if (textoContraste) textoContraste.textContent = "MODO OSCURO";
     if (metaThemeColor) metaThemeColor.setAttribute("content", "#ffffff");
   } else {
     raiz.removeAttribute("data-contraste");
-    if (textoContraste) textoContraste.textContent = "MODO CLARO";
     if (metaThemeColor) metaThemeColor.setAttribute("content", "#040405");
   }
-  botonContraste.setAttribute("aria-pressed", String(activo));
+  btnsTema.forEach((b) => {
+    const on = (b.dataset.tema === "claro") === temaClaroActivo;
+    b.classList.toggle("activo", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
   if (conAnim) {
     dispararBarrido();
-    mostrarToast(activo ? "Tema claro activado" : "Tema oscuro activado");
+    mostrarToast(temaClaroActivo ? "Tema claro activado" : "Tema oscuro activado");
   }
 }
 
@@ -158,10 +162,12 @@ let preferido = false;
 try { preferido = localStorage.getItem(CLAVE_TEMA) === "1"; } catch (e) { preferido = false; }
 aplicarContraste(preferido, false);
 
-botonContraste.addEventListener("click", () => {
-  const activo = botonContraste.getAttribute("aria-pressed") !== "true";
-  aplicarContraste(activo, true);
-  try { localStorage.setItem(CLAVE_TEMA, activo ? "1" : "0"); } catch (e) {}
+btnsTema.forEach((b) => {
+  b.addEventListener("click", () => {
+    const activo = b.dataset.tema === "claro";
+    aplicarContraste(activo, true);
+    try { localStorage.setItem(CLAVE_TEMA, activo ? "1" : "0"); } catch (e) {}
+  });
 });
 
 /* Control FX ON / OFF */
@@ -785,7 +791,7 @@ async function copiarTexto(val) {
   }
 }
 
-document.querySelectorAll(".btn-copiar").forEach((btn) => {
+document.querySelectorAll(".btn-copiar[data-copy]").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const val = btn.dataset.copy || "";
     const ok = await copiarTexto(val);
@@ -837,7 +843,9 @@ document.addEventListener("keydown", (ev) => {
     }
   } else if (ev.key === "m" || ev.key === "M") {
     ev.preventDefault();
-    botonContraste.click();
+    const nuevo = !temaClaroActivo;
+    aplicarContraste(nuevo, true);
+    try { localStorage.setItem(CLAVE_TEMA, nuevo ? "1" : "0"); } catch (e) {}
   } else if (ev.key === "f" || ev.key === "F") {
     ev.preventDefault();
     if (botonFx) botonFx.click();
